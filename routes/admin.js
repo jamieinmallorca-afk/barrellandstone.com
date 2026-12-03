@@ -62,6 +62,7 @@ function v2Locals(req, res) {
   };
 }
 router.get('/v2', (req, res) => res.render('v2/index', { ...v2Locals(req, res), title: 'V2 preview | Barrel & Stone', page: 'home' }));
+router.get('/v3', (req, res) => res.render('v3/index', { ...v2Locals(req, res), title: 'V3 preview | Barrel & Stone', page: 'home' }));
 router.get('/v2/menu', (req, res) => res.render('v2/menu', { ...v2Locals(req, res), title: 'V2 menu preview | Barrel & Stone', page: 'menu' }));
 
 router.use((req, res, next) => {

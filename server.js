@@ -34,6 +34,7 @@ app.use(express.static(path.join(__dirname, 'public'), { maxAge: '7d' }));
 app.use('/fonts/anton', express.static(path.join(__dirname, 'node_modules', '@fontsource', 'anton', 'files'), { maxAge: '365d' }));
 app.use('/fonts/archivo', express.static(path.join(__dirname, 'node_modules', '@fontsource-variable', 'archivo', 'files'), { maxAge: '365d' }));
 app.use('/fonts/bricolage', express.static(path.join(__dirname, 'node_modules', '@fontsource-variable', 'bricolage-grotesque', 'files'), { maxAge: '365d' }));
+app.use('/fonts/young-serif', express.static(path.join(__dirname, 'node_modules', '@fontsource', 'young-serif', 'files'), { maxAge: '365d' }));
 app.use('/vendor/leaflet', express.static(path.join(__dirname, 'node_modules', 'leaflet', 'dist'), { maxAge: '30d' }));
 
 // Image slots: drop a file named <slot>.jpg|jpeg|png|webp into public/img
