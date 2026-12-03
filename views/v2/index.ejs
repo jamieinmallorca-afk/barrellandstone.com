@@ -8,9 +8,10 @@
       <form class="v2-finder" action="/find" method="get" role="search">
         <label for="v2q">Find your nearest Barrel &amp; Stone pub</label>
         <div class="v2-finder-row">
-          <input id="v2q" name="q" type="search" placeholder="Town or postcode">
+          <input id="v2q" name="q" type="search" placeholder="Postcode or town, e.g. SL7 1AB">
           <button class="v2-btn" type="submit">Find your local</button>
         </div>
+        <p class="finder-note">Find your nearest pub serving Barrel &amp; Stone pizza.</p>
       </form>
       <a class="v2-link" href="/admin/v2/menu">Or find your favourite pizza</a>
     </div>
@@ -38,11 +39,8 @@
             <div class="v2-fav-photo"><img src="/img/v2/<%= v2Photos[p.id] %>.webp?v=<%= v %>" alt="<%= p.name %> pizza" loading="lazy"></div>
             <div class="v2-fav-body">
               <h3><%= p.name %></h3>
-              <p><%= v2Copy[p.id] %></p>
-              <p class="v2-meta">
-                <% p.tags.filter(t => t !== 'GF').forEach(t => { %><span class="v2-diet v2-diet-<%= t %>"><%= t === 'V' ? 'Vegetarian' : t === 'VG' ? 'Vegan' : 'Contains nuts' %></span><% }) %>
-                <span>8″ or 12″, from <%= fmtPrice(p.from) %></span>
-              </p>
+              <p><%= p.tagline %></p>
+              <p class="v2-meta"><%- include('../partials/diet', { tags: p.tags }) %> <span>8″ <%= fmtPrice(p.prices['8']) %>, 12″ <%= fmtPrice(p.prices['12']) %></span></p>
             </div>
           </a>
         </li>
@@ -52,28 +50,36 @@
 </section>
 
 <section class="v2-different">
-  <div class="v2-wrap v2-different-grid">
-    <div class="v2-different-photo">
-      <img src="/img/v2/truffle-detail.webp?v=<%= v %>" alt="Close-up of a blistered crust with truffle, mushrooms and melted mozzarella" loading="lazy">
+  <div class="v2-wrap">
+    <div class="v2-fresh-head">
+      <h2 class="v2-h2">Made fresh, not mass produced</h2>
+      <p class="v2-lede">Made behind the bar, not in a factory. Every Barrel &amp; Stone pizza is put together by hand in the pub you're sitting in.</p>
     </div>
-    <div>
-      <h2 class="v2-h2">A better kind of pub food</h2>
-      <p class="v2-lede">Not frozen. Not microwaved. Not an afterthought on the specials board.</p>
-      <dl class="v2-points">
-        <div><dt>Freshly prepared</dt><dd>Every base is hand-stretched and topped to order, right there behind the bar.</dd></div>
-        <div><dt>Proper Italian ingredients</dt><dd>Fior di Latte, 18-month Parma ham, Calabrian 'nduja and re-milled durum semolina.</dd></div>
-        <div><dt>Stone baked</dt><dd>Baked on stone hotter than a normal oven, for a base that's thin and properly crisp.</dd></div>
-        <div><dt>Made at your local</dt><dd>No delivery van, no factory. Just your pub, your pint and a pizza that's minutes old.</dd></div>
-      </dl>
-    </div>
+    <ol class="v2-process">
+      <li>
+        <img src="/img/process.webp?v=<%= v %>" alt="Hands stretching pizza dough" loading="lazy">
+        <h3>The dough</h3>
+        <p>Re-milled durum semolina bases, hand-stretched to order for a thin, light crust.</p>
+      </li>
+      <li>
+        <img src="/img/v2/truffle-detail.webp?v=<%= v %>" alt="Close-up of mozzarella, mushrooms and truffle on a blistered crust" loading="lazy">
+        <h3>The ingredients</h3>
+        <p>Fior di Latte, 18-month Parma ham, Calabrian 'nduja and our own oregano-infused tomato sauce.</p>
+      </li>
+      <li>
+        <img src="/img/v2/pizzeria.webp?v=<%= v %>" alt="A stone-baked pizza on a wooden peel in front of the oven" loading="lazy">
+        <h3>The oven</h3>
+        <p>Baked on stone, hotter than a conventional oven, so the base comes out properly crisp in minutes.</p>
+      </li>
+    </ol>
   </div>
 </section>
 
 <section class="v2-section v2-pub">
   <div class="v2-wrap v2-pub-grid">
     <div class="v2-pub-copy">
-      <h2 class="v2-h2">Your local just got a little better</h2>
-      <p class="v2-lede">A proper pint, a pizza to share and the people you like most. That's the whole idea.</p>
+      <h2 class="v2-h2">Pizza belongs at the pub</h2>
+      <p class="v2-lede">A proper pint. A pizza to share. Your mates round the table. That's the whole idea.</p>
       <p>Barrel &amp; Stone pubs pour at least one beer brewed nearby, with Italian red, white and rosé picked to go with the pizza. Eat in, take it home, or get it delivered.</p>
       <a class="v2-btn" href="/find">Find your local</a>
     </div>
@@ -115,19 +121,28 @@
 <section class="v2-owner">
   <div class="v2-wrap v2-owner-grid">
     <div>
-      <h2 class="v2-h2">Own a pub?</h2>
+      <h2 class="v2-h2">Bring Barrel &amp; Stone to your pub</h2>
       <p class="v2-lede">Add a pizza menu any of your team can make, and serve food from open to close without hiring a chef.</p>
+      <ul class="v2-owner-list">
+        <li><strong>Longer food hours</strong> without the chef's wage bill</li>
+        <li><strong>Oven, ingredients and training</strong> all included</li>
+        <li><strong>Deliveroo and Just Eat</strong> set up for you</li>
+        <li><strong>Menus, signage and marketing</strong> ready on day one</li>
+      </ul>
+    </div>
+    <div class="v2-setup">
+      <h3>Getting started is simple</h3>
+      <ol class="v2-setup-steps">
+        <li><strong>We talk.</strong> A 30-minute call about your pub, your kitchen and your trade.</li>
+        <li><strong>We set you up.</strong> Oven installed, stock delivered, team trained, menus printed, delivery live.</li>
+        <li><strong>You start selling.</strong> Usually within a few weeks of that first call.</li>
+      </ol>
       <div class="cta-row">
-        <a class="v2-btn" href="/for-pubs">See how it works</a>
-        <a class="v2-btn v2-btn-ghost-light" href="/for-pubs#talk">Book a call</a>
+        <a class="v2-btn" href="/for-pubs#talk">Book a call</a>
+        <a class="v2-btn v2-btn-ghost-light" href="/for-pubs">See how it works</a>
+        <button class="v2-btn v2-btn-ghost-light" type="button" data-open-bas hidden>Ask Bas</button>
       </div>
     </div>
-    <ul class="v2-owner-list">
-      <li><strong>Longer food hours</strong> without the chef's wage bill</li>
-      <li><strong>Oven, ingredients and training</strong> all included</li>
-      <li><strong>Deliveroo and Just Eat</strong> set up for you</li>
-      <li><strong>Menus, signage and marketing</strong> ready on day one</li>
-    </ul>
   </div>
 </section>
 

@@ -383,3 +383,59 @@ aside .menu-h:not(:first-child) { margin-top: 2.5rem; }
 .prose li { margin-bottom: .4rem; }
 .check-row { display: flex !important; gap: .6rem; align-items: flex-start; font-weight: 400 !important; font-size: var(--step--1); }
 .check-row input { width: 1.1rem !important; height: 1.1rem; margin-top: .2rem; flex: none; accent-color: var(--tomato); }
+
+/* Dietary icons (shared by live and V2) */
+.diet-icons { display: inline-flex; gap: .3rem; vertical-align: middle; }
+.diet-ico { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid currentColor; background: rgba(255,255,255,.55); }
+.diet-ico-V { color: #3c6b34; }
+.diet-ico-VG { color: #fff; background: #2f6b2a; border-color: #2f6b2a; }
+.diet-ico-GF { color: #6a5a3a; }
+.diet-ico-N { color: #8a5214; }
+.diet-key { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; font-size: var(--step--1); align-items: center; margin: 1rem 0 0; }
+.diet-key > span { display: inline-flex; align-items: center; gap: .45rem; }
+
+/* 8/12-inch price table */
+.price-table { border-collapse: collapse; font-size: .9rem; min-width: 170px; margin-top: .6rem; }
+.price-table thead th { font-size: .72rem; font-weight: 700; color: var(--muted); text-align: left; padding: 0 .9rem .2rem 0; }
+.price-table tbody th { font-weight: 500; text-align: left; padding: .3rem .9rem .3rem 0; border-top: 1px solid var(--line); }
+.price-table td { font-weight: 700; text-align: right; padding: .3rem 0; border-top: 1px solid var(--line); }
+.price-note { font-size: var(--step--1); color: var(--muted); }
+.menu-pizza { display: grid; grid-template-columns: 1fr auto; gap: 1.25rem; align-items: start; }
+.menu-pizza h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.menu-pizza .price-table { margin-top: .2rem; }
+.menu-tagline { color: var(--ink) !important; margin-bottom: .2rem !important; }
+.menu-ingredients { font-size: var(--step--1); }
+.fav-pill { font: 700 .72rem/1 var(--body); background: var(--tomato); color: var(--white); padding: .35em .7em; border-radius: 999px; }
+@media (max-width: 520px) { .menu-pizza { grid-template-columns: 1fr; gap: .25rem; } }
+.card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: var(--step--1); font-weight: 700; color: var(--ink) !important; }
+.finder-note { font-size: var(--step--1); margin: .6rem 0 0; color: var(--ink-2); }
+.result-count { font-weight: 600; }
+
+/* Made fresh, not mass produced */
+.section-head-stack { display: block; }
+.section-head-stack h2 { margin-bottom: .4em; }
+.process { list-style: none; counter-reset: proc; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+.process li { counter-increment: proc; }
+.process .photo { aspect-ratio: 4 / 3; border: 1.5px solid var(--ink); }
+.process h3 { font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: var(--step-2); margin: 1rem 0 .3rem; display: flex; align-items: center; gap: .6rem; }
+.process h3::before { content: counter(proc); display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--tomato); color: var(--white); font-size: 1.15rem; }
+.process p { color: var(--muted); margin: 0; }
+.process-cta { margin-top: 2rem; }
+@media (max-width: 820px) { .process { grid-template-columns: 1fr; } }
+
+/* Bring Barrel & Stone to your pub */
+.bring { background: var(--ink); color: var(--paper); padding: clamp(3.5rem, 7vw, 5.5rem) 0; }
+.bring h2 { color: var(--paper); }
+.bring .lede { color: #d7d1c7; }
+.bring-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+.bring-list { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: .7rem; }
+.bring-list li { padding-left: 1.6rem; position: relative; color: #d7d1c7; }
+.bring-list li::before { content: ''; position: absolute; left: 0; top: .5em; width: .7rem; height: .7rem; border-radius: 50%; background: var(--tomato); }
+.bring-steps { background: #1d1c1b; border-radius: var(--radius); padding: 1.75rem; }
+.bring-steps > h3 { color: var(--paper); margin-bottom: .5rem; }
+.bring .steps h3 { color: var(--paper); }
+.bring .steps p { color: #bdb7ae; }
+.btn-outline-light { border-color: var(--paper); color: var(--paper); background: transparent; }
+.btn-outline-light:hover { background: var(--paper); color: var(--ink); }
+.btn[hidden] { display: none; }
+@media (max-width: 860px) { .bring-grid { grid-template-columns: 1fr; } }

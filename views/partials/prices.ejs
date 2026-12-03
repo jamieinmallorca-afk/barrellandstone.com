@@ -1,0 +1,10 @@
+<%# 8-inch / 12-inch price table. Usage: include('partials/prices', { p }) %>
+<% const fmt = n => '£' + (Number.isInteger(n) ? n : n.toFixed(2)); %>
+<table class="price-table">
+  <caption class="visually-hidden">Prices for <%= p.name %></caption>
+  <thead><tr><th scope="col">Size</th><th scope="col">Price</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">8-inch</th><td><%= fmt(p.prices['8']) %></td></tr>
+    <tr><th scope="row">12-inch</th><td><%= fmt(p.prices['12']) %></td></tr>
+  </tbody>
+</table>

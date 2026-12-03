@@ -5,6 +5,7 @@ const compression = require('compression');
 const cookieParser = require('cookie-parser');
 const db = require('./lib/db');
 const chat = require('./lib/chat');
+const { findPubs } = require('./lib/search');
 const { router: chatRouter, CONSENT_TEXT } = require('./routes/chat');
 const adminRouter = require('./routes/admin');
 
@@ -81,9 +82,16 @@ app.get('/menu', (req, res) => {
   });
 });
 
-app.get('/find', (req, res) => {
+app.get('/api/find', async (req, res) => {
+  const r = await findPubs(venues, (req.query.q || '').toString());
+  res.json({ mode: r.mode, place: r.place, results: r.results.map((v) => ({ id: v.id, miles: v.miles })) });
+});
+
+app.get('/find', async (req, res) => {
   const q = (req.query.q || '').toString().trim().slice(0, 60);
+  const search = await findPubs(venues, q);
   res.render('find', {
+    search,
     title: 'Find a Barrel & Stone pub near you',
     description: 'Every pub serving Barrel & Stone pizza, with addresses, opening times, directions and delivery links.',
     venues,
@@ -146,9 +154,9 @@ app.get('/privacy', (req, res) => {
   res.render('privacy', { title: 'Privacy notice | Barrel & Stone', description: 'How Barrel & Stone uses your personal information, including our chat assistant Bas.' });
 });
 
-app.get('/our-story', (req, res) => {
+app.get('/why-barrel-and-stone', (req, res) => {
   res.render('our-story', {
-    title: 'Our story | Barrel & Stone stone-baked pizza',
+    title: 'Why Barrel & Stone | Stone-baked pizza made fresh at your local',
     description: 'Why Barrel & Stone exists: fresh, stone-baked pizza of an exceptional standard, served at local pubs by our trained pizza ambassadors.',
   });
 });
@@ -175,7 +183,8 @@ const redirects = {
   '/menu/': '/menu',
   '/contact': '/for-pubs#talk',
   '/contact/': '/for-pubs#talk',
-  '/our-story/': '/our-story',
+  '/our-story': '/why-barrel-and-stone',
+  '/our-story/': '/why-barrel-and-stone',
   '/privacy-policy': '/privacy',
   '/privacy-policy/': '/privacy',
   '/my-account': '/partners',
@@ -187,7 +196,7 @@ app.get('/robots.txt', (req, res) => {
   res.type('text/plain').send(`User-agent: *\nDisallow: /partners\nDisallow: /admin\nDisallow: /api/\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 });
 app.get('/sitemap.xml', (req, res) => {
-  const urls = ['/', '/menu', '/find', '/our-story', '/for-pubs'];
+  const urls = ['/', '/menu', '/find', '/why-barrel-and-stone', '/for-pubs'];
   res.type('application/xml').send(
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
       urls.map((u) => `  <url><loc>${SITE_URL}${u}</loc></url>`).join('\n') +

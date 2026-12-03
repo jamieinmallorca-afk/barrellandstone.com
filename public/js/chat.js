@@ -17,7 +17,7 @@
     var s = esc(text);
     s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/(https?:\/\/[^\s<]+[^\s<.,!?)])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
-    s = s.replace(/(^|[\s(])(\/(?:find|menu|for-pubs|our-story|privacy)(?:[#?][^\s<]*)?)(?=[\s.,!?)]|$)/g, '$1<a href="$2">$2</a>');
+    s = s.replace(/(^|[\s(])(\/(?:find|menu|for-pubs|why-barrel-and-stone|privacy)(?:[#?][^\s<]*)?)(?=[\s.,!?)]|$)/g, '$1<a href="$2">$2</a>');
     s = s.replace(/(\d{5} ?\d{3} ?\d{3})/g, function (m) { return '<a href="tel:+44' + m.replace(/\s/g, '').slice(1) + '">' + m + '</a>'; });
     return s.replace(/\n/g, '<br>');
   }
@@ -68,6 +68,11 @@
     });
     input.addEventListener('input', grow);
     panel.querySelector('.bas-forget').addEventListener('click', forget);
+    // Any button with data-open-bas opens the chat (hidden until chat is available).
+    document.querySelectorAll('[data-open-bas]').forEach(function (b) {
+      b.hidden = false;
+      b.addEventListener('click', function () { toggle(true); });
+    });
   }
 
   function grow() { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; }

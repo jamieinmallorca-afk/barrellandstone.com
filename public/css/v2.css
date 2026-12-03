@@ -260,3 +260,28 @@
 .v2 .site-nav a.v2-btn { color: var(--white); padding: .6em 1.15em; border-bottom: 0; }
 .v2 .site-nav a.v2-btn:hover { color: var(--white); }
 @media (max-width: 900px) { .v2-hero-photo { aspect-ratio: 4 / 3; max-height: 46vh; } }
+.v2-item-tagline { font-weight: 600; }
+.v2-item-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-top: .4rem; }
+.v2 .price-table thead th { color: var(--muted-v2); }
+.v2 .diet-key { margin-top: 1.25rem; }
+
+/* Made fresh, not mass produced */
+.v2-fresh-head { max-width: 760px; }
+.v2-process { list-style: none; counter-reset: step; margin: 2.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem; }
+.v2-process li { counter-increment: step; }
+.v2-process img { width: 100%; aspect-ratio: 4 / 3.4; object-fit: cover; border-radius: var(--r-md); }
+.v2-process h3 { font-weight: 800; font-size: 1.6rem; color: var(--cream); margin: 1.1rem 0 .35rem; display: flex; align-items: center; gap: .7rem; }
+.v2-process h3::before { content: counter(step); display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--terracotta); color: var(--white); font-size: 1.05rem; letter-spacing: 0; }
+.v2-process p { color: #cfc6b5; margin: 0; }
+@media (max-width: 860px) { .v2-process { grid-template-columns: 1fr; } .v2-process img { aspect-ratio: 16 / 10; } }
+
+/* Bring Barrel & Stone to your pub */
+.v2-owner-grid { align-items: start; }
+.v2-owner .v2-owner-list { margin-top: 1.75rem; }
+.v2-setup { background: #33332f; border-radius: var(--r-lg); padding: clamp(1.5rem, 3vw, 2.25rem); }
+.v2-setup h3 { font-weight: 800; font-size: 1.6rem; color: var(--cream); margin: 0 0 1rem; }
+.v2-setup-steps { margin: 0 0 1.75rem; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 1rem; }
+.v2-setup-steps li { counter-increment: s; position: relative; padding-left: 3rem; color: #d9d1c2; }
+.v2-setup-steps li::before { content: counter(s); position: absolute; left: 0; top: -.1rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--terracotta); color: var(--white); display: grid; place-items: center; font-weight: 800; }
+.v2-setup-steps strong { color: var(--cream); }
+.v2-btn[hidden] { display: none; }

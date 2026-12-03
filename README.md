@@ -82,7 +82,7 @@ Bas will then only offer times that are free in that calendar, and each booking 
 | `/menu` | Full menu, dietary key, allergen table, menu schema |
 | `/find` | Map and searchable list of pubs, "use my location", directions and delivery links |
 | `/for-pubs` | B2B pitch: what you get, how it works, profit calculator, FAQ, enquiry form |
-| `/our-story` | Brand story, what makes it special, our promise |
+| `/why-barrel-and-stone` | Why Barrel & Stone: story, what makes it special, our promise (old `/our-story` redirects here) |
 | `/privacy` | Privacy notice (draft) |
 | `/partners` | Partner login **placeholder** (no accounts yet) |
 | `/admin` | CRM (password protected) |

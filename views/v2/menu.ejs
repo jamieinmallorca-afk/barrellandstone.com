@@ -3,7 +3,8 @@
 <section class="v2-menu-head">
   <div class="v2-wrap">
     <h1 class="v2-display v2-display-sm">Find your favourite</h1>
-    <p class="v2-lede">Every pizza comes in 8″ or 12″, stone-baked to order. Any of them can go on a gluten-free base. Prices are set by each pub; these are a guide.</p>
+    <p class="v2-lede">Every pizza comes in 8-inch or 12-inch, stone-baked to order, and any of them can go on a gluten-free base.</p>
+    <%- include('../partials/diet-key') %>
     <div class="v2-filters" role="group" aria-label="Filter pizzas">
       <button type="button" class="v2-chip" aria-pressed="true" data-filter="all">All pizzas</button>
       <button type="button" class="v2-chip" aria-pressed="false" data-filter="V">Vegetarian</button>
@@ -19,7 +20,7 @@
     <div class="v2-feature-copy">
       <p class="v2-badge">House favourite</p>
       <h2 class="v2-h2">Rock the Parma</h2>
-      <p class="v2-lede"><%= v2Copy['rock-the-parma'] %></p>
+      <p class="v2-lede"><%= pizzas.find(x => x.id === 'rock-the-parma').tagline %></p>
       <a class="v2-btn" href="/find">Find a pub to order</a>
     </div>
   </div>
@@ -40,18 +41,18 @@
               <h2><%= p.name %></h2>
               <% if (p.signature) { %><span class="v2-badge">Favourite</span><% } %>
             </div>
-            <p><%= v2Copy[p.id] || p.desc %></p>
+            <p class="v2-item-tagline"><%= p.tagline %></p>
             <p class="v2-item-ingredients"><%= p.desc %></p>
-            <p class="v2-meta">
-              <% p.tags.filter(t => t !== 'GF').forEach(t => { %><span class="v2-diet v2-diet-<%= t %>"><%= t === 'V' ? 'Vegetarian' : t === 'VG' ? 'Vegan' : 'Contains nuts' %></span><% }) %>
-              <span class="v2-diet v2-diet-GF">GF base available</span>
-            </p>
-            <p class="v2-sizes"><span>8″ from <%= fmtPrice(p.from) %></span><span>12″ available</span></p>
+            <div class="v2-item-foot">
+              <%- include('../partials/diet', { tags: p.tags }) %>
+              <%- include('../partials/prices', { p }) %>
+            </div>
           </div>
         </li>
       <% }) %>
     </ul>
     <p class="v2-empty" id="v2-empty" hidden>No pizzas match that filter.</p>
+    <p class="price-note">Guide prices. Each pub sets its own, so check the menu at the bar or on Deliveroo and Just Eat.</p>
   </div>
 </section>
 

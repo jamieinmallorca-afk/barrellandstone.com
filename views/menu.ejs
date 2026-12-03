@@ -5,7 +5,7 @@ const menuLd = {
   "@type": "Menu",
   "name": "Barrel & Stone pizza menu",
   "hasMenuSection": [
-    { "@type": "MenuSection", "name": "Pizzas", "hasMenuItem": menu.pizzas.map(p => ({ "@type": "MenuItem", "name": p.name, "description": p.desc, "suitableForDiet": p.tags.includes('VG') ? "https://schema.org/VeganDiet" : (p.tags.includes('V') ? "https://schema.org/VegetarianDiet" : undefined) })) },
+    { "@type": "MenuSection", "name": "Pizzas", "hasMenuItem": menu.pizzas.map(p => ({ "@type": "MenuItem", "name": p.name, "description": p.tagline + ' ' + p.desc + '.', "offers": [{ "@type": "Offer", "name": "8-inch", "price": p.prices['8'], "priceCurrency": "GBP" }, { "@type": "Offer", "name": "12-inch", "price": p.prices['12'], "priceCurrency": "GBP" }], "suitableForDiet": p.tags.includes('VG') ? "https://schema.org/VeganDiet" : (p.tags.includes('V') ? "https://schema.org/VegetarianDiet" : undefined) })) },
     { "@type": "MenuSection", "name": "Sides", "hasMenuItem": menu.sides.map(p => ({ "@type": "MenuItem", "name": p.name, "description": p.desc })) }
   ]
 };
@@ -16,12 +16,10 @@ const menuLd = {
 <section class="page-head">
   <div class="wrap">
     <h1>Our pizzas</h1>
-    <p class="lede">Every pizza comes in 8-inch or 12-inch, and any of them can go on a gluten-free base. Prices are set by each pub, so the figures below are a guide.</p>
-    <p class="key" aria-label="Dietary key">
-      <span><abbr class="tag tag-V">V</abbr> Vegetarian</span>
-      <span><abbr class="tag tag-VG">VG</abbr> Vegan</span>
-      <span><abbr class="tag tag-N">N</abbr> Contains nuts</span>
-    </p>
+    <p class="lede">Every pizza comes in 8-inch or 12-inch, stone-baked to order, and any of them can go on a gluten-free base.</p>
+    <%- include('partials/diet-key') %>
+    <p class="price-note">Guide prices. Each pub sets its own, so check the menu at the bar or on Deliveroo and Just Eat.</p>
+    <a class="btn btn-tomato" href="/find">Find a pub to order</a>
   </div>
 </section>
 
@@ -31,12 +29,13 @@ const menuLd = {
       <h2 class="menu-h">Pizzas</h2>
       <ul class="menu-list">
         <% menu.pizzas.forEach(p => { %>
-          <li class="menu-item" id="<%= p.id %>">
-            <div class="menu-item-head">
-              <h3><%= p.name %> <% p.tags.filter(t => t !== 'GF').forEach(t => { %><abbr class="tag tag-<%= t %>" title="<%= tagLabels[t] %>"><%= t %></abbr><% }) %></h3>
-              <span class="price">from <%= fmt(p.from) %></span>
+          <li class="menu-item menu-pizza" id="<%= p.id %>">
+            <div>
+              <h3><%= p.name %> <%- include('partials/diet', { tags: p.tags }) %><% if (p.signature) { %> <span class="fav-pill">Favourite</span><% } %></h3>
+              <p class="menu-tagline"><%= p.tagline %></p>
+              <p class="menu-ingredients"><%= p.desc %></p>
             </div>
-            <p><%= p.desc %></p>
+            <%- include('partials/prices', { p }) %>
           </li>
         <% }) %>
       </ul>
@@ -47,7 +46,7 @@ const menuLd = {
         <% menu.sides.forEach(p => { %>
           <li class="menu-item">
             <div class="menu-item-head">
-              <h3><%= p.name %> <% p.tags.forEach(t => { %><abbr class="tag tag-<%= t %>" title="<%= tagLabels[t] %>"><%= t %></abbr><% }) %></h3>
+              <h3><%= p.name %> <%- include('partials/diet', { tags: p.tags }) %></h3>
               <span class="price">from <%= fmt(p.from) %></span>
             </div>
             <p><%= p.desc %></p>

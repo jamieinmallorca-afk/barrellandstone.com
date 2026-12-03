@@ -47,17 +47,6 @@ router.use((req, res, next) => {
   res.redirect(303, '/admin/login');
 });
 // ---------- Design V2 preview (admin only) ----------
-const v2Copy = {
-  'rustic-classic': 'The one that started it all. Oregano-spiked tomato, creamy Fior di Latte, and a base with proper crunch.',
-  'nice-and-spicy': 'Calabrian \'nduja, hot salami and a scatter of chillies. Order a pint before it arrives.',
-  'gone-trufflin': 'Black truffle and mushroom, smoked speck, Fior di Latte. No tomato, no regrets.',
-  'rock-the-parma': '18-month Parma ham, peppery rocket and shaved Parmigiano, finished with balsamic.',
-  'garden-club': 'Roasted courgettes, sweet peppers, red onion and rocket. Members welcome. Membership: hungry.',
-  'the-works': 'Smoked speck, Napoli salami and fennel salami. For when one meat simply won\'t do.',
-  'simply-salami': 'Napoli salami on our tomato sauce and Fior di Latte. Simple, and very good at it.',
-  'chicken-and-pesto': 'Green pesto and garlic, seared chicken, courgettes, capers and toasted pine nuts.',
-  'the-vegan': 'Our tomato sauce and Violife mozzarella, ready for any veg you fancy.',
-};
 const v2Photos = {
   'rustic-classic': 'pizza-rustic-classic', 'nice-and-spicy': 'pizza-nice-and-spicy', 'gone-trufflin': 'pizza-gone-trufflin',
   'rock-the-parma': 'pizza-rock-the-parma', 'garden-club': 'pizza-garden-club', 'the-works': 'pizza-the-works',
@@ -65,7 +54,7 @@ const v2Photos = {
 function v2Locals(req, res) {
   const menu = req.app.locals.menu;
   return {
-    description: '', noindex: true, v2Copy, v2Photos,
+    description: '', noindex: true, v2Photos,
     pizzas: menu.pizzas, sides: menu.sides, drinks: menu.drinks,
     favourites: menu.pizzas.filter((p) => p.signature),
     venues: req.app.locals.venues,

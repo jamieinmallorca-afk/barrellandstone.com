@@ -1,0 +1,8 @@
+<%# Small dietary icons. Usage: include('partials/diet', { tags: p.tags }) %>
+<% const DIET = {
+  V:  { label: 'Vegetarian', path: '<path d="M5 19C5 11 11 5 19 5c0 8-6 14-14 14Z"/><path d="M5 19l8-8"/>' },
+  VG: { label: 'Vegan', path: '<path d="M12 21v-8"/><path d="M12 13c0-4.4-3.1-7.5-7.5-7.5 0 4.4 3.1 7.5 7.5 7.5Z"/><path d="M12 13c0-4.4 3.1-7.5 7.5-7.5 0 4.4-3.1 7.5-7.5 7.5Z"/>' },
+  GF: { label: 'Gluten-free base available', path: '<path d="M12 21V9"/><path d="M12 9c-2.2-.8-3.3-2.6-3.3-4.8 2.2.8 3.3 2.6 3.3 4.8Zm0 0c2.2-.8 3.3-2.6 3.3-4.8-2.2.8-3.3 2.6-3.3 4.8Z"/><path d="M12 14c-2.2-.8-3.3-2.6-3.3-4.8 2.2.8 3.3 2.6 3.3 4.8Zm0 0c2.2-.8 3.3-2.6 3.3-4.8-2.2.8-3.3 2.6-3.3 4.8Z"/><path d="M4 4l16 16"/>' },
+  N:  { label: 'Contains nuts', path: '<path d="M5.5 10.5h13c0 4.5-2.9 8.5-6.5 8.5s-6.5-4-6.5-8.5Z"/><path d="M5.5 10.5C5.5 7.5 8.4 5 12 5s6.5 2.5 6.5 5.5"/><path d="M12 5V3"/>' },
+}; const order = ['V', 'VG', 'GF', 'N']; const show = order.filter(t => (tags || []).includes(t)); %>
+<% if (show.length) { %><span class="diet-icons"><% show.forEach(t => { %><span class="diet-ico diet-ico-<%= t %>" title="<%= DIET[t].label %>"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><%- DIET[t].path %></svg><span class="visually-hidden"><%= DIET[t].label %></span></span><% }) %></span><% } %>
