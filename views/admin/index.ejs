@@ -23,16 +23,16 @@
 <div class="admin-grid">
   <div class="table-scroll">
     <table class="leads">
-      <thead><tr><th scope="col">Name</th><th scope="col">Pub / town</th><th scope="col">Type</th><th scope="col">Stage</th><th scope="col">Score</th><th scope="col">Last active</th></tr></thead>
+      <thead><tr><th scope="col">Name</th><th scope="col">Pub / town</th><th scope="col">Next step</th><th scope="col">Stage</th><th scope="col">Score</th><th scope="col">Last active</th></tr></thead>
       <tbody>
         <% if (!leads.length) { %>
           <tr><td colspan="6" class="empty-row">No leads match. New chats and enquiries appear here automatically.</td></tr>
         <% } %>
         <% leads.forEach(l => { %>
           <tr>
-            <td><a href="/admin/leads/<%= l.id %>"><strong><%= l.name %></strong></a><br><span class="muted small"><%= l.email || 'No email yet' %></span></td>
+            <td><a href="/admin/leads/<%= l.id %>"><strong><%= l.name %></strong></a><br><span class="muted small"><%= l.email || 'No email yet' %><br><%= kindLabels[l.kind] %></span></td>
             <td><%= [l.pub_name, l.town].filter(Boolean).join(', ') || '—' %><% if (l.summary) { %><br><span class="muted small"><%= l.summary %></span><% } %></td>
-            <td><%= kindLabels[l.kind] %></td>
+            <td class="small"><% if (l.next_step) { const overdue = l.next_step_due && l.next_step_due < todayUk; %><%= l.next_step %><% if (l.next_step_due) { %><br><span class="<%= overdue ? 'late' : 'muted' %>"><%= overdue ? 'Overdue, ' : 'Due ' %><%= dayLabel(l.next_step_due) %></span><% } %><% } else { %><span class="muted">None set</span><% } %></td>
             <td><span class="pill pill-<%= l.stage %>"><%= stageLabels[l.stage] %></span><% if (l.next_call) { %><br><span class="small"><%= callLabel(l.next_call) %></span><% } %></td>
             <td><% if (l.score) { %><span class="score score-<%= l.score %>"><%= l.score.replace('_', ' ') %></span><% } else { %>—<% } %></td>
             <td class="small"><%= fmtDate(l.last_seen_at) %><br><span class="muted"><%= l.message_count %> messages, <%= l.source === 'chat' ? 'Chat' : 'Form' %></span></td>
@@ -43,7 +43,18 @@
   </div>
 
   <aside class="admin-side">
-    <h2 class="admin-h2">Upcoming calls</h2>
+    <h2 class="admin-h2">Reminders</h2>
+    <% if (!reminders.length) { %><p class="muted small">Nothing due in the next 7 days.</p><% } %>
+    <ul class="rem-list">
+      <% reminders.forEach(r => { const late = new Date(r.due_at) < new Date(); %>
+        <li class="<%= late ? 'overdue' : '' %>">
+          <div><strong><%= callLabel(r.due_at) %></strong><%= late ? ' (overdue)' : '' %><br><a href="/admin/leads/<%= r.contact_id %>#reminders"><%= r.name %></a><% if (r.pub_name) { %>, <%= r.pub_name %><% } %><br><span class="small"><%= r.body %></span></div>
+          <div class="rem-actions"><form method="post" action="/admin/reminders/<%= r.id %>/done?from=list"><button class="btn btn-outline btn-sm" type="submit">Done</button></form></div>
+        </li>
+      <% }) %>
+    </ul>
+
+    <h2 class="admin-h2 side-gap">Upcoming calls</h2>
     <% if (!calls.length) { %><p class="muted">No calls booked yet.</p><% } %>
     <ul class="call-list">
       <% calls.forEach(c => { %>

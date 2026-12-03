@@ -22,6 +22,8 @@ router.use((req, res, next) => {
   res.locals.kindLabels = { unknown: 'Unknown', pub_owner: 'Pub owner', customer: 'Customer' };
   res.locals.fmtDate = (d) => d ? new Intl.DateTimeFormat('en-GB', { timeZone: calendar.TZ, dateStyle: 'medium', timeStyle: 'short' }).format(new Date(d)) : '';
   res.locals.callLabel = (d) => calendar.label(new Date(d));
+  res.locals.dayLabel = (d) => d ? new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(d)) : '';
+  res.locals.isoDay = (d) => d ? new Date(d).toISOString().slice(0, 10) : '';
   next();
 });
 
@@ -52,8 +54,9 @@ router.use((req, res, next) => {
 router.get('/', async (req, res, next) => {
   try {
     const filters = { stage: req.query.stage || '', kind: req.query.kind || '', search: (req.query.q || '').toString().slice(0, 80) };
-    const [leads, counts, calls] = await Promise.all([db.listContacts(filters), db.stageCounts(), db.upcomingCalls()]);
-    res.render('admin/index', { title: 'Leads | Barrel & Stone CRM', description: '', leads, counts, calls, filters, stages: db.STAGES, googleEnabled: calendar.googleEnabled });
+    const [leads, counts, calls, reminders] = await Promise.all([db.listContacts(filters), db.stageCounts(), db.upcomingCalls(), db.dueReminders()]);
+    const todayUk = new Intl.DateTimeFormat('en-CA', { timeZone: calendar.TZ }).format(new Date());
+    res.render('admin/index', { title: 'Leads | Barrel & Stone CRM', description: '', leads, counts, calls, reminders, todayUk, filters, stages: db.STAGES, googleEnabled: calendar.googleEnabled });
   } catch (e) { next(e); }
 });
 
@@ -72,23 +75,85 @@ router.get('/leads/:id', async (req, res, next) => {
     if (!/^[0-9a-f-]{36}$/.test(req.params.id)) return res.redirect('/admin');
     const lead = await db.getContact(req.params.id);
     if (!lead) return res.redirect('/admin');
-    const [messages, calls] = await Promise.all([db.getAllMessages(lead.id), db.callsForContact(lead.id)]);
-    res.render('admin/lead', { title: `${lead.name} | Barrel & Stone CRM`, description: '', lead, messages, calls, stages: db.STAGES, kinds: db.KINDS, saved: req.query.saved === '1' });
+    const [messages, calls, notes, reminders] = await Promise.all([
+      db.getAllMessages(lead.id), db.callsForContact(lead.id), db.notesFor(lead.id), db.remindersFor(lead.id),
+    ]);
+    const todayUk = new Intl.DateTimeFormat('en-CA', { timeZone: calendar.TZ }).format(new Date());
+    res.render('admin/lead', {
+      title: `${lead.name} | Barrel & Stone CRM`, description: '', lead, messages, calls, notes, reminders, todayUk,
+      stages: db.STAGES, kinds: db.KINDS, saved: req.query.saved || '', error: req.query.error || '', googleEnabled: calendar.googleEnabled,
+    });
   } catch (e) { next(e); }
 });
 
 router.post('/leads/:id', express.urlencoded({ extended: false }), async (req, res, next) => {
   try {
-    const { name, email, phone, pub_name, town, kind, stage, score, notes } = req.body;
-    await db.updateContact(req.params.id, { name, email, phone, pub_name, town, kind, stage, score, notes });
+    const { name, email, phone, pub_name, town, kind, stage, score } = req.body;
+    await db.updateContact(req.params.id, { name, email, phone, pub_name, town, kind, stage, score });
     res.redirect(303, `/admin/leads/${req.params.id}?saved=1`);
+  } catch (e) { next(e); }
+});
+
+const form = express.urlencoded({ extended: false });
+const back = (req, res, flag) => res.redirect(303, `/admin/leads/${req.params.id}?saved=${flag}`);
+
+router.post('/leads/:id/next-step', form, async (req, res, next) => {
+  try {
+    await db.setNextStep(req.params.id, req.body.next_step, req.body.next_step_due);
+    back(req, res, 'next');
+  } catch (e) { next(e); }
+});
+
+router.post('/leads/:id/notes', form, async (req, res, next) => {
+  try {
+    await db.addNote(req.params.id, req.body.body);
+    back(req, res, 'note');
+  } catch (e) { next(e); }
+});
+router.post('/leads/:id/notes/:noteId/delete', async (req, res, next) => {
+  try {
+    await db.deleteNote(req.params.id, req.params.noteId);
+    back(req, res, 'note-deleted');
+  } catch (e) { next(e); }
+});
+
+router.post('/leads/:id/reminders', form, async (req, res, next) => {
+  try {
+    const body = String(req.body.body || '').trim();
+    const dueAt = calendar.localToDate(req.body.due_date, req.body.due_time);
+    if (!body || !dueAt) return res.redirect(303, `/admin/leads/${req.params.id}?error=reminder#reminders`);
+    const lead = await db.getContact(req.params.id);
+    if (!lead) return res.redirect('/admin');
+    let eventId = null;
+    try { eventId = await calendar.addReminderEvent(lead, dueAt, body); }
+    catch (e) { console.error('[reminder] calendar', e.message); }
+    await db.addReminder(lead.id, dueAt, body, eventId);
+    back(req, res, 'reminder');
+  } catch (e) { next(e); }
+});
+
+// Done / undo / delete work from the lead page and the leads list (?from=list).
+router.post('/reminders/:rid/:action(done|undo|delete)', async (req, res, next) => {
+  try {
+    const r = await db.getReminder(req.params.rid);
+    if (!r) return res.redirect(303, '/admin');
+    if (req.params.action === 'delete') {
+      await db.deleteReminder(r.id);
+      await calendar.deleteEvent(r.google_event_id);
+    } else {
+      await db.setReminderDone(r.id, req.params.action === 'done');
+    }
+    if (req.query.from === 'list') return res.redirect(303, '/admin');
+    res.redirect(303, `/admin/leads/${r.contact_id}?saved=reminder-${req.params.action}#reminders`);
   } catch (e) { next(e); }
 });
 
 router.post('/leads/:id/delete', express.urlencoded({ extended: false }), async (req, res, next) => {
   try {
     if (req.body.confirm !== 'yes') return res.redirect(303, `/admin/leads/${req.params.id}`);
+    const rems = await db.remindersFor(req.params.id);
     await db.deleteContact(req.params.id);
+    for (const r of rems) if (!r.done_at) await calendar.deleteEvent(r.google_event_id);
     res.redirect(303, '/admin?deleted=1');
   } catch (e) { next(e); }
 });

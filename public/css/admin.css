@@ -74,3 +74,32 @@
 .danger { border-color: var(--tomato); }
 .admin-login { max-width: 460px; margin: 3rem auto; }
 .admin-login h1 { margin-bottom: 1.5rem; }
+
+/* Next step, reminders, notes */
+.head-next { margin: .4rem 0 0 !important; }
+.head-next.overdue, .late { color: var(--tomato-dark); font-weight: 600; }
+.inline-form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; }
+.inline-form label { display: grid; gap: .3rem; font-weight: 500; font-size: .85rem; }
+.inline-form label.grow { flex: 1 1 260px; }
+.inline-form input, .note-form textarea {
+  font: inherit; padding: .55em .8em; border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--white); color: var(--ink); width: 100%;
+}
+.inline-form + form { margin-top: .5rem; }
+.rem-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .6rem; }
+.rem-list li { display: flex; justify-content: space-between; gap: .75rem; align-items: flex-start; padding: .65rem .8rem; background: var(--white); border: 1px solid var(--line); border-left: 4px solid var(--ink); border-radius: 8px; }
+.rem-list li.overdue { border-left-color: var(--tomato); }
+.rem-list li.overdue strong { color: var(--tomato-dark); }
+.rem-list li.is-done { opacity: .7; border-left-color: var(--line); }
+.rem-actions { display: flex; flex-direction: column; align-items: flex-end; gap: .35rem; flex: none; }
+.rem-actions form { margin: 0; }
+.done-list { margin-top: .9rem; }
+.done-list summary { cursor: pointer; font-weight: 600; }
+.admin-side .rem-list { margin: 0 0 1.25rem; }
+.side-gap { margin-top: .5rem; }
+.note-form { display: grid; gap: .6rem; }
+.note-form .btn { justify-self: start; }
+.note-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .7rem; }
+.note-list li { padding: .7rem .9rem; background: var(--white); border: 1px solid var(--line); border-radius: 8px; }
+.note-list p { margin: .2rem 0 0; white-space: pre-wrap; }
+.note-meta { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.note-meta form { margin: 0; }

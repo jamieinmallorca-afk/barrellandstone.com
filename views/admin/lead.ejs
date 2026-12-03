@@ -1,14 +1,87 @@
 <%- include('_top') %>
 <p><a href="/admin">&larr; All leads</a></p>
 <div class="admin-head">
-  <h1><%= lead.name %></h1>
+  <div>
+    <h1><%= lead.name %></h1>
+    <% if (lead.next_step) { const overdue = lead.next_step_due && lead.next_step_due < todayUk; %>
+      <p class="head-next <%= overdue ? 'overdue' : '' %>">Next: <strong><%= lead.next_step %></strong><% if (lead.next_step_due) { %>, <%= overdue ? 'overdue since' : 'due' %> <%= dayLabel(lead.next_step_due) %><% } %></p>
+    <% } %>
+  </div>
   <p><span class="pill pill-<%= lead.stage %>"><%= stageLabels[lead.stage] %></span>
      <% if (lead.score) { %> <span class="score score-<%= lead.score %>"><%= lead.score.replace('_', ' ') %></span><% } %></p>
 </div>
-<% if (saved) { %><div class="notice notice-ok" role="status"><p>Changes saved.</p></div><% } %>
+<% const flash = { '1': 'Details saved.', next: 'Next step saved.', note: 'Note added.', 'note-deleted': 'Note deleted.', reminder: googleEnabled ? 'Reminder set and added to Google Calendar.' : 'Reminder set.', 'reminder-done': 'Reminder marked done.', 'reminder-undo': 'Reminder reopened.', 'reminder-delete': 'Reminder deleted.' }[saved]; %>
+<% if (flash) { %><div class="notice notice-ok" role="status"><p><%= flash %></p></div><% } %>
+<% if (error === 'reminder') { %><div class="notice notice-error" role="alert"><p>Add a date and what the reminder is for.</p></div><% } %>
 
 <div class="lead-grid">
   <div>
+    <section class="card" id="next-step">
+      <h2 class="admin-h2">Next step</h2>
+      <form class="inline-form" method="post" action="/admin/leads/<%= lead.id %>/next-step">
+        <label class="grow">What happens next <input name="next_step" value="<%= lead.next_step || '' %>" maxlength="300" placeholder="e.g. Send pricing pack after the call"></label>
+        <label>Due <input type="date" name="next_step_due" value="<%= lead.next_step_due || '' %>"></label>
+        <button class="btn btn-tomato btn-sm" type="submit">Save next step</button>
+      </form>
+      <% if (lead.next_step) { %>
+        <form method="post" action="/admin/leads/<%= lead.id %>/next-step"><button class="linkish small" type="submit">Clear next step</button></form>
+      <% } %>
+    </section>
+
+    <section class="card" id="reminders">
+      <h2 class="admin-h2">Reminders</h2>
+      <form class="inline-form" method="post" action="/admin/leads/<%= lead.id %>/reminders">
+        <label class="grow">Remind me to <input name="body" required maxlength="500" placeholder="e.g. Chase signed agreement"></label>
+        <label>Date <input type="date" name="due_date" required value="<%= todayUk %>" min="<%= todayUk %>"></label>
+        <label>Time <input type="time" name="due_time" value="09:30" required></label>
+        <button class="btn btn-tomato btn-sm" type="submit">Add reminder</button>
+      </form>
+      <% const open = reminders.filter(r => !r.done_at), done = reminders.filter(r => r.done_at); %>
+      <% if (!reminders.length) { %><p class="muted small">No reminders yet.<%= googleEnabled ? ' New reminders also go into Google Calendar with a pop-up alert.' : '' %></p><% } %>
+      <ul class="rem-list">
+        <% open.forEach(r => { const late = new Date(r.due_at) < new Date(); %>
+          <li class="<%= late ? 'overdue' : '' %>">
+            <div><strong><%= callLabel(r.due_at) %></strong><%= late ? ' (overdue)' : '' %><br><%= r.body %></div>
+            <div class="rem-actions">
+              <form method="post" action="/admin/reminders/<%= r.id %>/done"><button class="btn btn-outline btn-sm" type="submit">Done</button></form>
+              <form method="post" action="/admin/reminders/<%= r.id %>/delete"><button class="linkish small" type="submit" aria-label="Delete reminder">Delete</button></form>
+            </div>
+          </li>
+        <% }) %>
+      </ul>
+      <% if (done.length) { %>
+        <details class="done-list"><summary class="small">Done (<%= done.length %>)</summary>
+          <ul class="rem-list">
+            <% done.forEach(r => { %>
+              <li class="is-done"><div><s><%= r.body %></s><br><span class="muted small">Due <%= callLabel(r.due_at) %>, done <%= fmtDate(r.done_at) %></span></div>
+                <div class="rem-actions"><form method="post" action="/admin/reminders/<%= r.id %>/undo"><button class="linkish small" type="submit">Reopen</button></form></div></li>
+            <% }) %>
+          </ul>
+        </details>
+      <% } %>
+    </section>
+
+    <section class="card" id="notes">
+      <h2 class="admin-h2">Notes</h2>
+      <form class="note-form" method="post" action="/admin/leads/<%= lead.id %>/notes">
+        <label class="visually-hidden" for="note-body">New note</label>
+        <textarea id="note-body" name="body" rows="3" required maxlength="4000" placeholder="Add a note: call outcome, what they said, anything the team should know"></textarea>
+        <button class="btn btn-tomato btn-sm" type="submit">Add note</button>
+      </form>
+      <ol class="note-list">
+        <% notes.forEach(n => { %>
+          <li>
+            <div class="note-meta"><span class="muted small"><%= fmtDate(n.created_at) %></span>
+              <form method="post" action="/admin/leads/<%= lead.id %>/notes/<%= n.id %>/delete"><button class="linkish small" type="submit" aria-label="Delete note">Delete</button></form></div>
+            <p><%= n.body %></p>
+          </li>
+        <% }) %>
+        <% if (lead.notes) { %>
+          <li><div class="note-meta"><span class="muted small">From the enquiry form, <%= fmtDate(lead.created_at) %></span></div><p><%= lead.notes %></p></li>
+        <% } %>
+      </ol>
+      <% if (!notes.length && !lead.notes) { %><p class="muted small">No notes yet.</p><% } %>
+    </section>
     <% if (lead.summary) { %>
       <section class="card">
         <h2 class="admin-h2">Bas's summary</h2>
@@ -65,7 +138,6 @@
           <% ['', 'hot', 'warm', 'cold', 'not_a_fit'].forEach(s => { %><option value="<%= s %>" <%= (lead.score || '') === s ? 'selected' : '' %>><%= s ? s.replace('_', ' ') : 'Not scored' %></option><% }) %>
         </select>
       </label>
-      <label>Notes <textarea name="notes" rows="5"><%= lead.notes || '' %></textarea></label>
       <button class="btn btn-tomato" type="submit">Save changes</button>
     </form>
 
