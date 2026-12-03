@@ -114,7 +114,7 @@ const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "mainEntit
         </div>
       <% } else { %>
         <% if (error) { %>
-          <div class="notice notice-error" role="alert"><p>Add your name, your pub's name and a valid email address so we can reply.</p></div>
+          <div class="notice notice-error" role="alert"><p><%= error === 'consent' ? 'Tick the box to agree to us storing your details, so we can reply.' : "Add your name, your pub's name and a valid email address so we can reply." %></p></div>
         <% } %>
         <form class="enquiry" action="/enquiry" method="post">
           <label>Your name <input name="name" required autocomplete="name"></label>
@@ -123,6 +123,7 @@ const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "mainEntit
           <label>Email <input name="email" type="email" required autocomplete="email"></label>
           <label><span>Phone <span class="muted">(optional)</span></span> <input name="phone" type="tel" autocomplete="tel"></label>
           <label><span>Anything we should know? <span class="muted">(optional)</span></span> <textarea name="message" rows="4" placeholder="Kitchen set-up, current food offer, opening hours..."></textarea></label>
+          <label class="check-row"><input type="checkbox" name="consent" value="yes" required> <span>I agree to Barrel &amp; Stone storing these details to respond to my enquiry and arrange a call. <a href="/privacy">Privacy notice</a></span></label>
           <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
           <button class="btn btn-tomato" type="submit">Send enquiry</button>
         </form>

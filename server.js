@@ -2,6 +2,11 @@ const path = require('path');
 const fs = require('fs');
 const express = require('express');
 const compression = require('compression');
+const cookieParser = require('cookie-parser');
+const db = require('./lib/db');
+const chat = require('./lib/chat');
+const { router: chatRouter, CONSENT_TEXT } = require('./routes/chat');
+const adminRouter = require('./routes/admin');
 
 const app = express();
 // Changes on every deploy so browsers fetch fresh CSS, JS and images.
@@ -13,12 +18,15 @@ const load = (file) => JSON.parse(fs.readFileSync(path.join(__dirname, 'data', f
 const site = load('site.json');
 const menu = load('menu.json');
 const venues = load('venues.json');
+chat.init({ site, menu, venues });
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 app.use(compression());
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
+app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '7d' }));
 app.use('/fonts/anton', express.static(path.join(__dirname, 'node_modules', '@fontsource', 'anton', 'files'), { maxAge: '365d' }));
 app.use('/fonts/archivo', express.static(path.join(__dirname, 'node_modules', '@fontsource-variable', 'archivo', 'files'), { maxAge: '365d' }));
@@ -44,6 +52,9 @@ app.use((req, res, next) => {
   res.locals.v = ASSET_V;
   next();
 });
+
+app.use('/api/chat', chatRouter);
+app.use('/admin', adminRouter);
 
 const tagLabels = { V: 'Vegetarian', VG: 'Vegan', N: 'Contains nuts', GF: 'Gluten-free base available' };
 
@@ -87,13 +98,25 @@ app.get('/for-pubs', (req, res) => {
 });
 
 app.post('/enquiry', async (req, res) => {
-  const { name = '', pub = '', email = '', phone = '', town = '', message = '', website = '' } = req.body;
+  const { name = '', pub = '', email = '', phone = '', town = '', message = '', website = '', consent = '' } = req.body;
   if (website) return res.redirect(303, '/for-pubs?sent=1#talk'); // honeypot
   if (!name.trim() || !pub.trim() || !/^\S+@\S+\.\S+$/.test(email.trim())) {
     return res.redirect(303, '/for-pubs?error=missing#talk');
   }
+  if (consent !== 'yes') return res.redirect(303, '/for-pubs?error=consent#talk');
   const enquiry = { name, pub, email, phone, town, message, at: new Date().toISOString() };
-  console.log('[enquiry]', JSON.stringify(enquiry));
+  console.log('[enquiry]', JSON.stringify({ pub, town, at: enquiry.at }));
+  if (db.enabled) {
+    try {
+      await db.createContact({
+        name: name.trim().slice(0, 60), source: 'enquiry_form', kind: 'pub_owner',
+        email: email.trim(), phone: phone.trim(), pubName: pub.trim(), town: town.trim(), notes: message.trim().slice(0, 2000),
+        consentText: 'Enquiry form: I agree to Barrel & Stone storing these details to respond to my enquiry and arrange a call.',
+      });
+    } catch (e) {
+      console.error('[enquiry] CRM save failed', e.message);
+    }
+  }
 
   if (process.env.RESEND_API_KEY && process.env.ENQUIRY_TO) {
     try {
@@ -114,6 +137,10 @@ app.post('/enquiry', async (req, res) => {
     }
   }
   res.redirect(303, '/for-pubs?sent=1#talk');
+});
+
+app.get('/privacy', (req, res) => {
+  res.render('privacy', { title: 'Privacy notice | Barrel & Stone', description: 'How Barrel & Stone uses your personal information, including our chat assistant Bas.' });
 });
 
 app.get('/our-story', (req, res) => {
@@ -146,13 +173,15 @@ const redirects = {
   '/contact': '/for-pubs#talk',
   '/contact/': '/for-pubs#talk',
   '/our-story/': '/our-story',
+  '/privacy-policy': '/privacy',
+  '/privacy-policy/': '/privacy',
   '/my-account': '/partners',
   '/my-account/': '/partners',
 };
 Object.entries(redirects).forEach(([from, to]) => app.get(from, (req, res) => res.redirect(301, to)));
 
 app.get('/robots.txt', (req, res) => {
-  res.type('text/plain').send(`User-agent: *\nDisallow: /partners\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+  res.type('text/plain').send(`User-agent: *\nDisallow: /partners\nDisallow: /admin\nDisallow: /api/\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 });
 app.get('/sitemap.xml', (req, res) => {
   const urls = ['/', '/menu', '/find', '/our-story', '/for-pubs'];
@@ -168,4 +197,15 @@ app.use((req, res) => {
   res.status(404).render('404', { title: 'Page not found | Barrel & Stone', description: '', noindex: true });
 });
 
-app.listen(PORT, () => console.log(`Barrel & Stone running on :${PORT}`));
+app.use((err, req, res, next) => {
+  console.error('[error]', err);
+  res.status(500).send('Something went wrong. Please try again.');
+});
+
+db.migrate()
+  .then(() => console.log(db.enabled ? 'CRM database ready' : 'CRM disabled: set DATABASE_URL'))
+  .catch((e) => console.error('[db] migration failed', e))
+  .finally(() => {
+    if (!chat.enabled) console.log('Bas chat disabled: set ANTHROPIC_API_KEY');
+    app.listen(PORT, () => console.log(`Barrel & Stone running on :${PORT}`));
+  });

@@ -1,0 +1,59 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<section class="page-head">
+  <div class="wrap narrow-text">
+    <h1>Privacy notice</h1>
+    <p class="lede">How Barrel &amp; Stone uses the personal information you give us through this website, including our chat assistant, Bas.</p>
+    <p class="fineprint">Last updated <%= new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' }).format(new Date('2026-12-03')) %>.</p>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="wrap narrow-text prose">
+    <h2>Who we are</h2>
+    <p><%= site.legalName %> (company no. <%= site.companyNumber %>) is the controller of your personal data. Contact us about anything in this notice at <a href="mailto:<%= site.email %>"><%= site.email %></a> or <a href="tel:<%= site.phoneHref %>"><%= site.phone %></a>.</p>
+
+    <h2>What we collect</h2>
+    <ul>
+      <li><strong>When you chat with Bas:</strong> your name, anything you type in the chat, and details you choose to share, such as your email, phone number, pub name and town. We also note which page you were on.</li>
+      <li><strong>If you run a pub, hotel or bar:</strong> information about your business that you share with us, such as your food offer, kitchen space and timescales, and a short summary and lead score Bas records for our sales team.</li>
+      <li><strong>When you book a call:</strong> the date and time, and the calendar invitation sent to your email.</li>
+      <li><strong>When you use the enquiry form:</strong> the details you enter.</li>
+    </ul>
+
+    <h2>Why we use it</h2>
+    <ul>
+      <li>To answer your questions and help you find a pub or choose from the menu.</li>
+      <li>To understand whether Barrel &amp; Stone could work for your business, arrange a call and follow up on your enquiry.</li>
+      <li>To keep a record of what was discussed so we don't ask you the same things twice.</li>
+    </ul>
+    <p>Our lawful basis is your <strong>consent</strong>, which you give when you start a chat or send an enquiry, and our <strong>legitimate interests</strong> in following up enquiries from businesses about our service. We don't sell your data, and we don't use it for advertising.</p>
+
+    <h2>About Bas, our AI assistant</h2>
+    <p>Bas is an AI assistant, not a person. Your messages are sent to our AI provider, Anthropic, to generate Bas's replies. Bas can make mistakes, so please check anything important with us, and always check allergens with the bar team before you order. Bas doesn't make any decisions about you that have legal or similarly significant effects; a member of our team handles every sales conversation.</p>
+
+    <h2>Who we share it with</h2>
+    <p>We use trusted service providers who process data only on our instructions:</p>
+    <ul>
+      <li>Anthropic, to run the Bas chat assistant</li>
+      <li>Google, for our calendar and call invitations</li>
+      <li>Railway, which hosts this website and our customer database</li>
+      <li>Resend, if we email you about your enquiry</li>
+    </ul>
+    <p>Some of these providers are based in, or process data in, the United States. Where that happens, we rely on the UK–US data bridge or the UK International Data Transfer Addendum to protect your data.</p>
+
+    <h2>How long we keep it</h2>
+    <p>We keep chat conversations and enquiry details for up to 24 months after your last contact with us, then delete them. If you become a partner, we keep the records we need to run that relationship for as long as it lasts, plus any period the law requires.</p>
+
+    <h2>Your rights</h2>
+    <p>You can ask to see, correct or delete your data, object to how we use it, or withdraw your consent at any time. To delete your chat straight away, open the chat and choose <strong>Forget me</strong>. For anything else, email <a href="mailto:<%= site.email %>"><%= site.email %></a>. If you're unhappy with how we've handled your data, you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk/make-a-complaint/" rel="noopener">ico.org.uk</a>.</p>
+
+    <h2>Cookies</h2>
+    <p>We use one cookie for the chat, which remembers your conversation on this device for up to a year. It's set only after you agree to start a chat, and we don't use it for tracking or advertising. Our pub map loads map images from OpenStreetMap.</p>
+
+    <p class="fineprint">This notice is a draft prepared for this concept site and must be reviewed by Barrel &amp; Stone before launch.</p>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,14 @@
+<%- include('_top', { loggedIn: false }) %>
+<section class="admin-login">
+  <h1>Barrel &amp; Stone CRM</h1>
+  <% if (!configured) { %>
+    <div class="notice notice-error"><p>The CRM isn't switched on yet. Set an <code>ADMIN_PASSWORD</code> variable in Railway, then reload this page.</p></div>
+  <% } else { %>
+    <% if (error) { %><div class="notice notice-error" role="alert"><p><%= error %></p></div><% } %>
+    <form class="enquiry" method="post" action="/admin/login">
+      <label>Password <input type="password" name="password" required autocomplete="current-password" autofocus></label>
+      <button class="btn btn-tomato" type="submit">Log in</button>
+    </form>
+  <% } %>
+</section>
+<%- include('_bottom') %>

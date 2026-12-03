@@ -1,0 +1,60 @@
+<%- include('_top') %>
+<div class="admin-head">
+  <h1>Leads</h1>
+  <form class="admin-search" method="get" action="/admin">
+    <% if (filters.stage) { %><input type="hidden" name="stage" value="<%= filters.stage %>"><% } %>
+    <label class="visually-hidden" for="q">Search leads</label>
+    <input id="q" name="q" type="search" value="<%= filters.search %>" placeholder="Search name, email, pub or town">
+    <select name="kind" aria-label="Type">
+      <option value="">All types</option>
+      <% ['pub_owner','customer','unknown'].forEach(k => { %><option value="<%= k %>" <%= filters.kind === k ? 'selected' : '' %>><%= kindLabels[k] %></option><% }) %>
+    </select>
+    <button class="btn btn-outline btn-sm" type="submit">Filter</button>
+  </form>
+</div>
+
+<nav class="pipeline" aria-label="Pipeline stages">
+  <a href="/admin" class="<%= !filters.stage ? 'on' : '' %>"><span>All</span><strong><%= Object.values(counts).reduce((a, b) => a + b, 0) %></strong></a>
+  <% stages.forEach(s => { %>
+    <a href="/admin?stage=<%= s %>" class="<%= filters.stage === s ? 'on' : '' %>"><span><%= stageLabels[s] %></span><strong><%= counts[s] %></strong></a>
+  <% }) %>
+</nav>
+
+<div class="admin-grid">
+  <div class="table-scroll">
+    <table class="leads">
+      <thead><tr><th scope="col">Name</th><th scope="col">Pub / town</th><th scope="col">Type</th><th scope="col">Stage</th><th scope="col">Score</th><th scope="col">Last active</th></tr></thead>
+      <tbody>
+        <% if (!leads.length) { %>
+          <tr><td colspan="6" class="empty-row">No leads match. New chats and enquiries appear here automatically.</td></tr>
+        <% } %>
+        <% leads.forEach(l => { %>
+          <tr>
+            <td><a href="/admin/leads/<%= l.id %>"><strong><%= l.name %></strong></a><br><span class="muted small"><%= l.email || 'No email yet' %></span></td>
+            <td><%= [l.pub_name, l.town].filter(Boolean).join(', ') || '—' %><% if (l.summary) { %><br><span class="muted small"><%= l.summary %></span><% } %></td>
+            <td><%= kindLabels[l.kind] %></td>
+            <td><span class="pill pill-<%= l.stage %>"><%= stageLabels[l.stage] %></span><% if (l.next_call) { %><br><span class="small"><%= callLabel(l.next_call) %></span><% } %></td>
+            <td><% if (l.score) { %><span class="score score-<%= l.score %>"><%= l.score.replace('_', ' ') %></span><% } else { %>—<% } %></td>
+            <td class="small"><%= fmtDate(l.last_seen_at) %><br><span class="muted"><%= l.message_count %> messages, <%= l.source === 'chat' ? 'Chat' : 'Form' %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <aside class="admin-side">
+    <h2 class="admin-h2">Upcoming calls</h2>
+    <% if (!calls.length) { %><p class="muted">No calls booked yet.</p><% } %>
+    <ul class="call-list">
+      <% calls.forEach(c => { %>
+        <li>
+          <strong><%= callLabel(c.starts_at) %></strong>
+          <a href="/admin/leads/<%= c.contact_id %>"><%= c.name %></a><% if (c.pub_name) { %>, <%= c.pub_name %><% } %>
+          <% if (c.meet_link) { %><br><a class="small" href="<%= c.meet_link %>" target="_blank" rel="noopener">Join Google Meet</a><% } %>
+        </li>
+      <% }) %>
+    </ul>
+    <p class="small muted"><%= googleEnabled ? 'Synced with Google Calendar: Bas only offers times that are free there.' : 'Google Calendar not connected yet: calls are stored here only. See the README to connect it.' %></p>
+  </aside>
+</div>
+<%- include('_bottom') %>

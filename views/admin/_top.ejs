@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/site.css?v=<%= v %>">
+  <link rel="stylesheet" href="/css/admin.css?v=<%= v %>">
+  <link rel="icon" href="/favicon.png" type="image/png">
+</head>
+<body class="admin">
+<header class="admin-bar">
+  <div class="admin-wrap admin-bar-inner">
+    <a class="admin-brand" href="/admin"><img src="/img/logo-ink.png" alt="" width="40" height="40"> CRM</a>
+    <% if (typeof loggedIn === 'undefined' || loggedIn) { %>
+    <nav class="admin-nav">
+      <a href="/admin">Leads</a>
+      <a href="/admin/export.csv">Export CSV</a>
+      <a href="/" target="_blank" rel="noopener">View site</a>
+      <form action="/admin/logout" method="post"><button class="linkish" type="submit">Log out</button></form>
+    </nav>
+    <% } %>
+  </div>
+</header>
+<main class="admin-wrap admin-main">

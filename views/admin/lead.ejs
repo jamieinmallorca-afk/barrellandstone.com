@@ -1,0 +1,87 @@
+<%- include('_top') %>
+<p><a href="/admin">&larr; All leads</a></p>
+<div class="admin-head">
+  <h1><%= lead.name %></h1>
+  <p><span class="pill pill-<%= lead.stage %>"><%= stageLabels[lead.stage] %></span>
+     <% if (lead.score) { %> <span class="score score-<%= lead.score %>"><%= lead.score.replace('_', ' ') %></span><% } %></p>
+</div>
+<% if (saved) { %><div class="notice notice-ok" role="status"><p>Changes saved.</p></div><% } %>
+
+<div class="lead-grid">
+  <div>
+    <% if (lead.summary) { %>
+      <section class="card">
+        <h2 class="admin-h2">Bas's summary</h2>
+        <p><%= lead.summary %></p>
+        <% const q = lead.qualification || {}; const qk = Object.keys(q); if (qk.length) { %>
+          <dl class="qual">
+            <% qk.forEach(k => { %><dt><%= k.replace(/_/g, ' ') %></dt><dd><%= q[k] %></dd><% }) %>
+          </dl>
+        <% } %>
+      </section>
+    <% } %>
+
+    <section class="card">
+      <h2 class="admin-h2">Calls</h2>
+      <% if (!calls.length) { %><p class="muted">No calls booked.</p><% } %>
+      <ul class="call-list">
+        <% calls.forEach(c => { %>
+          <li><strong><%= callLabel(c.starts_at) %></strong> <span class="muted">(<%= c.status %>)</span>
+            <% if (c.meet_link) { %><br><a class="small" href="<%= c.meet_link %>" target="_blank" rel="noopener">Google Meet link</a><% } %></li>
+        <% }) %>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2 class="admin-h2">Conversation</h2>
+      <% if (!messages.length) { %><p class="muted">No chat messages. This lead came from <%= lead.source === 'chat' ? 'the chat' : 'the enquiry form' %>.</p><% } %>
+      <ol class="transcript">
+        <% messages.forEach(m => { %>
+          <li class="t-<%= m.role %>">
+            <span class="t-who"><%= m.role === 'assistant' ? 'Bas' : lead.name.split(' ')[0] %> <span class="muted"><%= fmtDate(m.created_at) %><%= m.page ? ' on ' + m.page : '' %></span></span>
+            <p><%= m.content %></p>
+          </li>
+        <% }) %>
+      </ol>
+    </section>
+  </div>
+
+  <aside>
+    <form class="card enquiry" method="post" action="/admin/leads/<%= lead.id %>">
+      <h2 class="admin-h2">Details</h2>
+      <label>Name <input name="name" value="<%= lead.name %>" required></label>
+      <label>Email <input name="email" type="email" value="<%= lead.email || '' %>"></label>
+      <label>Phone <input name="phone" value="<%= lead.phone || '' %>"></label>
+      <label>Pub, hotel or bar <input name="pub_name" value="<%= lead.pub_name || '' %>"></label>
+      <label>Town <input name="town" value="<%= lead.town || '' %>"></label>
+      <label>Type
+        <select name="kind"><% kinds.forEach(k => { %><option value="<%= k %>" <%= lead.kind === k ? 'selected' : '' %>><%= kindLabels[k] %></option><% }) %></select>
+      </label>
+      <label>Stage
+        <select name="stage"><% stages.forEach(s => { %><option value="<%= s %>" <%= lead.stage === s ? 'selected' : '' %>><%= stageLabels[s] %></option><% }) %></select>
+      </label>
+      <label>Score
+        <select name="score">
+          <% ['', 'hot', 'warm', 'cold', 'not_a_fit'].forEach(s => { %><option value="<%= s %>" <%= (lead.score || '') === s ? 'selected' : '' %>><%= s ? s.replace('_', ' ') : 'Not scored' %></option><% }) %>
+        </select>
+      </label>
+      <label>Notes <textarea name="notes" rows="5"><%= lead.notes || '' %></textarea></label>
+      <button class="btn btn-tomato" type="submit">Save changes</button>
+    </form>
+
+    <section class="card small">
+      <h2 class="admin-h2">Consent</h2>
+      <p>Given <%= fmtDate(lead.consent_at) %> via <%= lead.source === 'chat' ? 'chat' : 'enquiry form' %>.</p>
+      <p class="muted">"<%= lead.consent_text %>"</p>
+      <p>Created <%= fmtDate(lead.created_at) %>. Last active <%= fmtDate(lead.last_seen_at) %>.</p>
+    </section>
+
+    <form class="card danger" method="post" action="/admin/leads/<%= lead.id %>/delete">
+      <h2 class="admin-h2">Delete this person</h2>
+      <p class="small">Permanently deletes their details, conversation and call records, for example after an erasure request. This can't be undone.</p>
+      <label class="check"><input type="checkbox" name="confirm" value="yes" required> I understand this is permanent</label>
+      <button class="btn btn-outline btn-sm" type="submit">Delete permanently</button>
+    </form>
+  </aside>
+</div>
+<%- include('_bottom') %>

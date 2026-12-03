@@ -13,9 +13,66 @@ npm run dev      # http://localhost:3000
 
 1. Railway → New Project → Deploy from GitHub repo → pick this repo.
 2. Railway detects Node and runs `npm start`. No build step is needed.
-3. Optional environment variables:
-   - `SITE_URL`: the public URL, used for canonical tags and the sitemap (default `https://www.barrelandstone.co.uk`)
-   - `RESEND_API_KEY`, `ENQUIRY_TO`, `ENQUIRY_FROM`: email pub enquiries through Resend. Without them, enquiries are written to the Railway logs.
+3. Add a **Postgres** service to the same Railway project (New → Database → PostgreSQL).
+4. On the website service → Variables, add the variables in `.env.example`. The essentials:
+   - `DATABASE_URL`: set it to `${{Postgres.DATABASE_URL}}` (Railway's reference to the Postgres service)
+   - `ANTHROPIC_API_KEY`: from console.anthropic.com. Without it, the Bas widget stays hidden.
+   - `ADMIN_PASSWORD` and `SESSION_SECRET`: for the CRM at `/admin`
+   - `SITE_URL`: the public URL, used for canonical tags, the sitemap and CRM links in calendar invites
+5. Optional: `RESEND_API_KEY`, `ENQUIRY_TO`, `ENQUIRY_FROM` email form enquiries through Resend.
+
+The CRM tables are created automatically on boot.
+
+## Bas, the AI chat assistant
+
+A chat widget on every page. Visitors give their name and tick a consent box before chatting; a cookie remembers them for a year, so returning visitors carry on where they left off.
+
+Bas isn't trained: it's **briefed**. `lib/chat.js` holds the system prompt (business facts, the two kinds of visitor, how to qualify a pub, rules such as never quoting costs or clearing allergens) and the tools it can use:
+
+| Tool | What it does |
+|---|---|
+| `save_contact_details` | Saves email, phone, pub, town and visitor type to the CRM |
+| `record_qualification` | Saves food offer, kitchen, delivery, trade, timeline, decision maker, a hot/warm/cold score and a one-line summary |
+| `find_pubs` | Searches `data/venues.json` |
+| `get_menu` | Reads `data/menu.json` |
+| `get_call_slots` | Free 30-minute slots within call hours, checked against Google Calendar and the CRM |
+| `book_sales_call` | Books the slot: Google Calendar event with Meet link and invite to the visitor, and a CRM call record |
+
+To change how Bas behaves, edit the system prompt in `lib/chat.js`. Test with 20–30 conversations (including awkward ones) before launch.
+
+Visitors can delete their own data with **Forget me** in the chat.
+
+## CRM (`/admin`)
+
+Log in with `ADMIN_PASSWORD`. You get:
+- a pipeline: New → Qualified → Call booked → Won / Lost. Bas moves leads forward automatically; staff set Won and Lost.
+- a leads list with search and filters, Bas's summary and score, and the next call
+- a lead page with the full chat transcript, editable details and notes, consent record, and permanent delete (for erasure requests)
+- upcoming calls, and CSV export
+
+Enquiry-form submissions are added to the CRM too.
+
+## Connecting Google Calendar
+
+Without this, Bas still books calls, but they're stored in the CRM only.
+
+1. In Google Cloud Console, create a project and enable the **Google Calendar API**.
+2. Set up the OAuth consent screen (External or Internal), then add the Google account that owns the sales calendar as a test user.
+3. Create an **OAuth client ID** of type *Web application*, with the redirect URI `http://localhost:5555/callback`.
+4. On your Mac, in this repo, run:
+   ```bash
+   GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... node scripts/google-auth.js
+   ```
+   Open the link, sign in with the sales calendar account, and copy the `GOOGLE_REFRESH_TOKEN` it prints.
+5. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` and `GOOGLE_CALENDAR_ID` (`primary`, or a specific calendar's ID) to Railway.
+
+Bas will then only offer times that are free in that calendar, and each booking creates an event with a Google Meet link and emails the visitor an invite. Set call hours with `CALL_HOURS`, `CALL_DAYS`, `CALL_LENGTH_MINUTES` and `CALL_MIN_NOTICE_HOURS`.
+
+## Privacy
+
+- `/privacy` is a draft UK GDPR privacy notice covering the chat, AI processing, the CRM, calendar and processors. **Barrel & Stone must review it before launch**, including the 24-month retention period.
+- The chat and the enquiry form both require consent, and the exact wording is stored with each lead.
+- The chat cookie is set only after consent.
 
 ## Pages
 
@@ -25,7 +82,10 @@ npm run dev      # http://localhost:3000
 | `/menu` | Full menu, dietary key, allergen table, menu schema |
 | `/find` | Map and searchable list of pubs, "use my location", directions and delivery links |
 | `/for-pubs` | B2B pitch: what you get, how it works, profit calculator, FAQ, enquiry form |
+| `/our-story` | Brand story, what makes it special, our promise |
+| `/privacy` | Privacy notice (draft) |
 | `/partners` | Partner login **placeholder** (no accounts yet) |
+| `/admin` | CRM (password protected) |
 
 Old WordPress URLs (`/contact/`, `/my-account/`, `/our-story/`, `/menu/`) 301-redirect to the new pages.
 

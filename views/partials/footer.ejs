@@ -38,10 +38,11 @@
   </div>
   <div class="wrap footer-legal">
     <p>&copy; <%= new Date().getFullYear() %> <%= site.legalName %>. Registered in England and Wales, company no. <%= site.companyNumber %>.</p>
-    <p><a href="https://www.barrelandstone.co.uk/privacy-policy">Privacy</a> <a href="https://www.barrelandstone.co.uk/terms-conditions">Terms</a></p>
+    <p><a href="/privacy">Privacy</a> <a href="https://www.barrelandstone.co.uk/terms-conditions">Terms</a></p>
   </div>
 </footer>
 <script src="/js/site.js?v=<%= v %>" defer></script>
+<script src="/js/chat.js?v=<%= v %>" defer></script>
 <% if (typeof extraScripts !== 'undefined') { %><%- extraScripts %><% } %>
 </body>
 </html>
