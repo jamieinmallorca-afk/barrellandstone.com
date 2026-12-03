@@ -1,0 +1,89 @@
+<%- include('_top') %>
+
+<section class="v2-menu-head">
+  <div class="v2-wrap">
+    <h1 class="v2-display v2-display-sm">Find your favourite</h1>
+    <p class="v2-lede">Every pizza comes in 8″ or 12″, stone-baked to order. Any of them can go on a gluten-free base. Prices are set by each pub; these are a guide.</p>
+    <div class="v2-filters" role="group" aria-label="Filter pizzas">
+      <button type="button" class="v2-chip" aria-pressed="true" data-filter="all">All pizzas</button>
+      <button type="button" class="v2-chip" aria-pressed="false" data-filter="V">Vegetarian</button>
+      <button type="button" class="v2-chip" aria-pressed="false" data-filter="VG">Vegan</button>
+      <button type="button" class="v2-chip" aria-pressed="false" data-filter="signature">Favourites</button>
+    </div>
+  </div>
+</section>
+
+<section class="v2-feature">
+  <div class="v2-wrap v2-feature-grid">
+    <img src="/img/v2/feature-parma.webp?v=<%= v %>" alt="Rock the Parma: Parma ham, rocket and shaved Parmigiano on a stone-baked base" loading="lazy">
+    <div class="v2-feature-copy">
+      <p class="v2-badge">House favourite</p>
+      <h2 class="v2-h2">Rock the Parma</h2>
+      <p class="v2-lede"><%= v2Copy['rock-the-parma'] %></p>
+      <a class="v2-btn" href="/find">Find a pub to order</a>
+    </div>
+  </div>
+</section>
+
+<section class="v2-section">
+  <div class="v2-wrap">
+    <ul class="v2-menu-grid" id="v2-menu">
+      <% pizzas.forEach(p => { const photo = v2Photos[p.id]; %>
+        <li class="v2-item <%= photo ? '' : 'v2-item-text' %>" id="<%= p.id %>" data-tags="<%= p.tags.join(' ') %><%= p.signature ? ' signature' : '' %>">
+          <% if (photo) { %>
+            <div class="v2-item-photo"><img src="/img/v2/<%= photo %>.webp?v=<%= v %>" alt="<%= p.name %> pizza" loading="lazy"></div>
+          <% } else { %>
+            <div class="v2-item-photo v2-item-nophoto" aria-hidden="true"><span><%= p.name %></span></div>
+          <% } %>
+          <div class="v2-item-body">
+            <div class="v2-item-head">
+              <h2><%= p.name %></h2>
+              <% if (p.signature) { %><span class="v2-badge">Favourite</span><% } %>
+            </div>
+            <p><%= v2Copy[p.id] || p.desc %></p>
+            <p class="v2-item-ingredients"><%= p.desc %></p>
+            <p class="v2-meta">
+              <% p.tags.filter(t => t !== 'GF').forEach(t => { %><span class="v2-diet v2-diet-<%= t %>"><%= t === 'V' ? 'Vegetarian' : t === 'VG' ? 'Vegan' : 'Contains nuts' %></span><% }) %>
+              <span class="v2-diet v2-diet-GF">GF base available</span>
+            </p>
+            <p class="v2-sizes"><span>8″ from <%= fmtPrice(p.from) %></span><span>12″ available</span></p>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+    <p class="v2-empty" id="v2-empty" hidden>No pizzas match that filter.</p>
+  </div>
+</section>
+
+<section class="v2-section v2-sides">
+  <div class="v2-wrap v2-sides-grid">
+    <div>
+      <h2 class="v2-h2">On the side</h2>
+      <ul class="v2-list">
+        <% sides.forEach(s => { %>
+          <li><div><strong><%= s.name %></strong><p><%= s.desc %></p></div><span>from <%= fmtPrice(s.from) %></span></li>
+        <% }) %>
+      </ul>
+    </div>
+    <div>
+      <h2 class="v2-h2">At the bar</h2>
+      <ul class="v2-list">
+        <% drinks.forEach(d => { %>
+          <li><div><strong><%= d.name %></strong><p><%= d.desc %></p></div></li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="v2-allergy">
+  <div class="v2-wrap">
+    <p><strong>Got an allergy?</strong> Tell the bar team before you order. Our full allergen guide is on the <a href="/menu#allergens">menu page</a>.</p>
+  </div>
+</section>
+
+<div class="v2-order-bar">
+  <a class="v2-btn" href="/find">Find a pub to order</a>
+</div>
+
+<%- include('_bottom', { extraScripts: '<script src="/js/v2.js?v=' + v + '" defer></script>' }) %>

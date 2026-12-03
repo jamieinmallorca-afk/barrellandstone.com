@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= title %></title>
+  <link rel="preload" href="/fonts/bricolage/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/site.css?v=<%= v %>">
+  <link rel="stylesheet" href="/css/v2.css?v=<%= v %>">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <meta name="theme-color" content="#26352D">
+</head>
+<body class="v2">
+<a class="skip" href="#main">Skip to content</a>
+<div class="v2-preview-bar">Design V2 preview, visible to CRM users only. <a href="/admin">Back to CRM</a> <a href="/">See current site</a></div>
+<header class="v2-header">
+  <div class="v2-wrap v2-header-inner">
+    <a class="v2-brand" href="/admin/v2" aria-label="Barrel & Stone home"><img src="/img/logo-ink.png" alt="Barrel & Stone" width="64" height="64"></a>
+    <button class="nav-toggle v2-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" class="site-nav v2-nav" aria-label="Main">
+      <a href="/admin/v2/menu" <%- page === 'menu' ? 'aria-current="page"' : '' %>>Our pizzas</a>
+      <a href="/find">Find a pub</a>
+      <a href="/our-story">Our story</a>
+      <a href="/for-pubs">Own a pub?</a>
+      <a class="v2-btn v2-btn-sm" href="/find">Find your local</a>
+    </nav>
+  </div>
+</header>
+<main id="main">

@@ -86,6 +86,7 @@ Bas will then only offer times that are free in that calendar, and each booking 
 | `/privacy` | Privacy notice (draft) |
 | `/partners` | Partner login **placeholder** (no accounts yet) |
 | `/admin` | CRM (password protected) |
+| `/admin/v2`, `/admin/v2/menu` | Design V2 preview: olive/cream/charcoal/terracotta, photography-led (CRM login required, not indexed) |
 
 Old WordPress URLs (`/contact/`, `/my-account/`, `/our-story/`, `/menu/`) 301-redirect to the new pages.
 
