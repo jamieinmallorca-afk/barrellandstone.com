@@ -1,7 +1,8 @@
 // "Bas" chat widget. Loads on every page; hidden if chat is offline.
 (function () {
   var state = { open: false, started: false, busy: false, loaded: false, consentText: '' };
-  var root, panel, log, form, input, intro, launcher;
+  var root, panel, log, form, input, intro, launcher, book, bookInput;
+  var bk = null; // booking state while in Book a call mode
 
   function el(tag, attrs, html) {
     var e = document.createElement(tag);
@@ -42,6 +43,13 @@
         '<p class="bas-error" role="alert" hidden></p>' +
         '<button class="btn btn-tomato" type="submit">Start chat</button>' +
       '</form>' +
+      '<form class="bas-book" hidden novalidate>' +
+        '<label class="visually-hidden" for="bas-book-input">Your answer</label>' +
+        '<input id="bas-book-input" maxlength="120">' +
+        '<label class="bas-consent bas-book-consent" hidden><input type="checkbox" name="consent"><span><span class="bas-consent-text"></span> <a href="/privacy" target="_blank">Privacy notice</a></span></label>' +
+        '<p class="bas-error" role="alert" hidden></p>' +
+        '<div class="bas-book-row"><button class="bas-send" type="submit">Next</button><button class="bas-cancel" type="button">Cancel</button></div>' +
+      '</form>' +
       '<form class="bas-form" hidden>' +
         '<label class="visually-hidden" for="bas-input">Message Bas</label>' +
         '<textarea id="bas-input" rows="1" maxlength="1500" placeholder="Type a message"></textarea>' +
@@ -56,7 +64,11 @@
     intro = panel.querySelector('.bas-intro');
     form = panel.querySelector('.bas-form');
     input = panel.querySelector('#bas-input');
-    panel.querySelector('.bas-consent-text').textContent = state.consentText;
+    panel.querySelectorAll('.bas-consent-text').forEach(function (n) { n.textContent = state.consentText; });
+    book = panel.querySelector('.bas-book');
+    bookInput = book.querySelector('#bas-book-input');
+    book.addEventListener('submit', function (e) { e.preventDefault(); bookNext(); });
+    book.querySelector('.bas-cancel').addEventListener('click', bookCancel);
 
     launcher.addEventListener('click', function () { toggle(!state.open); });
     panel.querySelector('.bas-close').addEventListener('click', function () { toggle(false); });
@@ -70,6 +82,7 @@
     panel.querySelector('.bas-forget').addEventListener('click', forget);
     // Any button with data-open-bas opens the chat (hidden until chat is available).
     document.querySelectorAll('[data-open-bas]').forEach(function (b) {
+      if (state.ai === false) return;
       b.hidden = false;
       b.addEventListener('click', function () { toggle(true); });
     });
@@ -83,7 +96,7 @@
     launcher.setAttribute('aria-expanded', String(open));
     panel.hidden = !open;
     if (open) {
-      (state.started ? input : intro.querySelector('#bas-name')).focus();
+      (bk ? bookInput : state.started ? input : intro.querySelector('#bas-name')).focus();
       scroll();
     } else {
       launcher.focus();
@@ -91,8 +104,10 @@
   }
 
   function showStage() {
-    intro.hidden = state.started;
-    form.hidden = !state.started;
+    var booking = !!bk;
+    book.hidden = !booking;
+    intro.hidden = booking || state.started || !state.ai;
+    form.hidden = booking || !state.started || !state.ai;
     panel.querySelector('.bas-forget').hidden = !state.started;
   }
 
@@ -141,6 +156,7 @@
       btn.disabled = false;
       if (j.error) { err.textContent = j.error; err.hidden = false; return; }
       state.started = true;
+      state.name = name;
       log.innerHTML = '';
       (j.messages || []).forEach(function (m) { add(m.role, m.content); });
       showStage();
@@ -171,6 +187,119 @@
     });
   }
 
+  // ---------- Book a call: name, pub, where, time, then phone or email ----------
+  var STEPS = {
+    name:    { q: function () { return 'Let\u2019s get your call booked. Just four quick questions. What\u2019s your name?'; }, ph: 'Your name', ac: 'name' },
+    pub:     { q: function () { return (bk.returning ? 'Hi ' + first(bk.name) + ', let\u2019s get your call booked. ' : 'Thanks, ' + first(bk.name) + '. ') + 'What\u2019s the name of your pub?'; }, ph: 'e.g. The Red Lion', ac: 'organization' },
+    town:    { q: function () { return 'And where is ' + bk.pub + '? A town or postcode is fine.'; }, ph: 'e.g. Marlow or SL7 1AB', ac: 'address-level2' },
+    contact: { q: function () { return 'Last thing: what\u2019s the best phone number or email to confirm ' + bk.slot.label + '?'; }, ph: 'Phone or email', ac: 'email' },
+  };
+  function first(n) { return String(n || '').split(/\s+/)[0]; }
+  function bookErr(msg) { var e = book.querySelector('.bas-error'); e.textContent = msg || ''; e.hidden = !msg; }
+
+  function openBooking() {
+    if (!root) return false;
+    bk = { step: null, name: state.started ? state.name : '', pub: state.pub || '', town: state.town || '' };
+    toggle(true);
+    log.querySelectorAll('.bas-chips').forEach(function (c) { c.remove(); });
+    bk.returning = !!bk.name;
+    ask(bk.name ? 'pub' : 'name');
+    return true;
+  }
+  function ask(step) {
+    bk.step = step;
+    bookErr('');
+    showStage();
+    if (step === 'slot') { askSlot(); return; }
+    var st = STEPS[step];
+    add('assistant', st.q());
+    book.querySelector('.bas-book-row').hidden = false;
+    bookInput.hidden = false;
+    bookInput.value = '';
+    bookInput.placeholder = st.ph;
+    bookInput.setAttribute('autocomplete', st.ac);
+    bookInput.inputMode = step === 'contact' ? 'email' : 'text';
+    var last = step === 'contact';
+    book.querySelector('.bas-book-consent').hidden = !(last && !state.started);
+    book.querySelector('.bas-send').textContent = last ? 'Confirm call' : 'Next';
+    bookInput.focus();
+  }
+  function askSlot() {
+    bookInput.hidden = true;
+    book.querySelector('.bas-book-consent').hidden = true;
+    book.querySelector('.bas-send').hidden = true;
+    add('assistant', 'Great. Pick a time for a 30-minute call with our team (UK time):');
+    typing(true);
+    api('slots').then(function (j) {
+      typing(false);
+      if (!bk) return;
+      if (!j.slots || !j.slots.length) {
+        add('assistant', j.error || 'There are no free times in the next two weeks. Call us on 01628 327 800 and we\u2019ll fit you in.');
+        return;
+      }
+      var wrap = el('div', { class: 'bas-chips' });
+      j.slots.forEach(function (sl) {
+        var b = el('button', { type: 'button', class: 'bas-chip' }, esc(sl.label));
+        b.addEventListener('click', function () {
+          wrap.remove();
+          add('user', sl.label);
+          bk.slot = sl;
+          book.querySelector('.bas-send').hidden = false;
+          ask('contact');
+        });
+        wrap.appendChild(b);
+      });
+      log.appendChild(wrap);
+      scroll();
+    }).catch(function () { typing(false); add('assistant', 'We couldn\u2019t load times just now. Call us on 01628 327 800.'); });
+  }
+  function bookNext() {
+    if (!bk || state.busy) return;
+    var v = bookInput.value.replace(/\s+/g, ' ').trim();
+    if (!v) { bookErr('Type an answer to carry on.'); return; }
+    if (bk.step === 'pub') bk.returning = false;
+    if (bk.step === 'name') { bk.name = v; add('user', v); ask('pub'); return; }
+    if (bk.step === 'pub') { bk.pub = v; add('user', v); ask('town'); return; }
+    if (bk.step === 'town') { bk.town = v; add('user', v); ask('slot'); return; }
+    if (bk.step === 'contact') {
+      var isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+      var isPhone = /^\+?\d{10,14}$/.test(v.replace(/[\s().-]/g, ''));
+      if (!isEmail && !isPhone) { bookErr('Enter a phone number (e.g. 07700 900123) or an email address.'); return; }
+      var consent = book.querySelector('.bas-book-consent input');
+      if (!state.started && !consent.checked) { bookErr('Tick the box so we can store your details and confirm the call.'); return; }
+      state.busy = true;
+      bookErr('');
+      add('user', v);
+      typing(true);
+      api('book', { name: bk.name, pub: bk.pub, town: bk.town, start: bk.slot.start, contact: v, consent: true, page: location.pathname }).then(function (j) {
+        typing(false);
+        state.busy = false;
+        if (j.ok) {
+          add('assistant', j.message);
+          state.started = true; state.name = bk.name; state.pub = bk.pub; state.town = bk.town;
+          bk = null;
+          showStage();
+          if (state.ai) input.focus();
+          return;
+        }
+        add('assistant', j.error || 'Something went wrong. Call us on 01628 327 800.');
+        if (j.step === 'slot') ask('slot');
+        else if (j.step === 'name') ask('name');
+      }).catch(function () {
+        typing(false);
+        state.busy = false;
+        bookErr('Couldn\u2019t connect. Check your connection and try again.');
+      });
+    }
+  }
+  function bookCancel() {
+    bk = null;
+    log.querySelectorAll('.bas-chips').forEach(function (c) { c.remove(); });
+    add('assistant', 'No problem. You can book any time, or call us on 01628 327 800.');
+    showStage();
+    if (!state.ai) toggle(false);
+  }
+
   function forget() {
     if (!window.confirm('Delete your name, details and this conversation from Barrel & Stone’s records?')) return;
     api('forget', {}).then(function () {
@@ -185,8 +314,17 @@
   api('session').then(function (j) {
     if (!j.enabled) return;
     state.consentText = j.consentText || 'I agree to Barrel & Stone storing my name, the details I share and this conversation so they can answer my questions and, if I ask, arrange a call.';
+    state.ai = j.ai !== false;
+    state.pub = j.pub || '';
+    state.town = j.town || '';
     build();
+    if (!state.ai) launcher.hidden = true;
+    document.querySelectorAll('[data-book-call]').forEach(function (a) {
+      a.addEventListener('click', function (e) { if (openBooking()) e.preventDefault(); });
+    });
+    if (/[?&]book=1/.test(location.search)) openBooking();
     if (j.name) {
+      state.name = j.name;
       state.started = true;
       (j.messages || []).forEach(function (m) { add(m.role, m.content); });
     }

@@ -1,6 +1,7 @@
 const express = require('express');
 const db = require('../lib/db');
 const chat = require('../lib/chat');
+const calendar = require('../lib/calendar');
 
 const router = express.Router();
 router.use(express.json({ limit: '10kb' }));
@@ -33,11 +34,12 @@ function publicMessages(rows) {
 }
 
 router.get('/session', async (req, res) => {
-  if (!db.enabled || !chat.enabled) return res.json({ enabled: false });
+  if (!db.enabled) return res.json({ enabled: false });
+  const ai = chat.enabled;
   try {
     const contact = await db.getContactByVisitor(req.cookies[COOKIE]);
-    if (!contact) return res.json({ enabled: true, consentText: CONSENT_TEXT });
-    res.json({ enabled: true, name: contact.name, messages: publicMessages(await db.getMessages(contact.id, 30)) });
+    if (!contact) return res.json({ enabled: true, ai, consentText: CONSENT_TEXT });
+    res.json({ enabled: true, ai, name: contact.name, pub: contact.pub_name, town: contact.town, messages: publicMessages(await db.getMessages(contact.id, 30)) });
   } catch (e) {
     console.error('[chat session]', e);
     res.json({ enabled: false });
@@ -77,6 +79,79 @@ router.post('/message', async (req, res) => {
   } catch (e) {
     console.error('[chat message]', e);
     res.status(500).json({ error: 'Bas couldn’t reply just now. Try again, or call 01628 327 800.' });
+  }
+});
+
+// ---------- "Book a call": fixed four-question booking flow ----------
+router.get('/slots', async (req, res) => {
+  if (!db.enabled) return res.status(503).json({ error: 'Booking is offline right now.' });
+  if (limited(`slots:${req.ip}`, 60, 3600_000)) return res.status(429).json({ error: 'Too many requests. Try again shortly.' });
+  try {
+    res.json({ slots: await calendar.availableSlots({ max: 9 }) });
+  } catch (e) {
+    console.error('[book slots]', e);
+    res.status(500).json({ error: 'We couldn\u2019t load times just now.' });
+  }
+});
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function parseContact(v) {
+  const s = String(v || '').trim().slice(0, 120);
+  if (EMAIL.test(s)) return { email: s.toLowerCase() };
+  const digits = s.replace(/[\s().-]/g, '');
+  if (/^\+?\d{10,14}$/.test(digits)) return { phone: s };
+  return null;
+}
+
+router.post('/book', async (req, res) => {
+  if (!db.enabled) return res.status(503).json({ error: 'Booking is offline right now. Call us on 01628 327 800.' });
+  if (limited(`book:${req.ip}`, 8, 3600_000)) return res.status(429).json({ error: 'Too many bookings from this connection. Call us on 01628 327 800.' });
+  const clean = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const name = clean(req.body.name, 60);
+  const pub = clean(req.body.pub, 80);
+  const town = clean(req.body.town, 80);
+  const via = parseContact(req.body.contact);
+  const page = clean(req.body.page, 100);
+  if (!name || !pub || !town) return res.status(400).json({ error: 'Something\u2019s missing. Start again and fill in each step.', step: 'name' });
+  if (!via) return res.status(400).json({ error: 'That doesn\u2019t look like a phone number or email. Try again.', step: 'contact' });
+  try {
+    let contact = await db.getContactByVisitor(req.cookies[COOKIE]);
+    if (!contact) {
+      if (req.body.consent !== true) return res.status(400).json({ error: 'Tick the box so we can store your details and confirm the call.', step: 'contact' });
+      contact = await db.createContact({ name, source: 'book_a_call', consentText: CONSENT_TEXT, kind: 'pub_owner' });
+      res.cookie(COOKIE, contact.visitor_id, cookieOpts(req));
+    }
+    contact = await db.updateContact(contact.id, {
+      name, pub_name: pub, town, kind: 'pub_owner', ...via,
+      summary: contact.summary || `Booked an intro call via Book a call: ${pub}, ${town}.`,
+    });
+    let call;
+    try {
+      call = await calendar.bookCall(contact, req.body.start);
+    } catch (e) {
+      return res.status(409).json({ error: 'Sorry, that time has just gone. Pick another.', step: 'slot' });
+    }
+    await db.advanceStage(contact.id, 'call_booked');
+    if (!via.email) {
+      try { await db.addReminder(contact.id, new Date(), `Phone ${via.phone} to confirm the ${call.label} call`); }
+      catch (e) { console.error('[book] reminder', e.message); }
+    }
+    const how = via.email ? `by email at ${via.email}${call.googleEnabled ? ', with a calendar invite' : ''}` : `by phone on ${via.phone}`;
+    const done = `You're booked in for ${call.label} (UK time). We'll confirm ${how}. Speak soon, ${name.split(' ')[0]}!`;
+    // Keep the exchange in the CRM transcript.
+    const log = [
+      ['assistant', 'What\u2019s your name?'], ['user', name],
+      ['assistant', 'What\u2019s the name of your pub?'], ['user', pub],
+      ['assistant', 'Where is it?'], ['user', town],
+      ['assistant', 'Pick a time for a 30-minute call.'], ['user', call.label],
+      ['assistant', 'What\u2019s the best phone number or email to confirm?'], ['user', via.email || via.phone],
+      ['assistant', done],
+    ];
+    for (const [role, text] of log) await db.addMessage(contact.id, role, text, page);
+    res.json({ ok: true, label: call.label, message: done });
+  } catch (e) {
+    console.error('[book]', e);
+    res.status(500).json({ error: 'We couldn\u2019t book that just now. Call us on 01628 327 800.' });
   }
 });
 
