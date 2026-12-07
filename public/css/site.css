@@ -606,3 +606,7 @@ h1, h2 { font-family: var(--serif); font-weight: 400; text-transform: none; lett
 .b2b-checks { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .6rem 1.5rem; }
 .b2b-checks .b2b-check { grid-column: auto; font-size: 1rem !important; }
 @media (max-width: 760px) { .b2b-fieldset { grid-template-columns: 1fr; } }
+.b2b-menu-link { display: block; text-decoration: none; color: var(--ink); }
+.b2b-split-media .b2b-photo-menu { aspect-ratio: 297 / 210 !important; object-fit: contain; background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
+.b2b-menu-caption { display: block; margin-top: .75rem; font-size: .9rem; font-weight: 600; color: var(--tomato); text-decoration: underline; text-underline-offset: 3px; }
+.b2b-menu-link:hover .b2b-menu-caption { color: var(--tomato-dark); }

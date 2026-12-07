@@ -159,7 +159,10 @@ const team = site.team || [];
       <p>From casual dining and sharing occasions to room service and events, we’ll help you create the right pizza offer.</p>
     </div>
     <div class="b2b-split-media">
-      <%- include('partials/img', { slot: 'b2b-menu', alt: 'Pizza being shared in a busy venue', label: 'Menu inspiration photo', klass: 'b2b-photo' }) %>
+      <a class="b2b-menu-link" href="/menus/example-pizza-menu.pdf" target="_blank" rel="noopener">
+        <%- include('partials/img', { slot: 'b2b-menu', alt: 'Example Barrel & Stone pizza menu created for Nizels, a partner venue', label: 'Example menu', klass: 'b2b-photo b2b-photo-menu' }) %>
+        <span class="b2b-menu-caption">Example menu we created for a partner venue. View the full menu (PDF)</span>
+      </a>
     </div>
     <dl class="b2b-grid b2b-span">
       <div><dt>Sharing &amp; social occasions</dt><dd>Pizza and drinks, match days and quiz nights.</dd></div>
