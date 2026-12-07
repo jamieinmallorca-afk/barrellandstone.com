@@ -4,6 +4,7 @@ const chat = require('../lib/chat');
 const calendar = require('../lib/calendar');
 const attribution = require('../lib/attribution');
 const notify = require('../lib/notify');
+const zoho = require('../lib/zoho');
 
 function sourceFields(raw) {
   const att = attribution.parse(raw);
@@ -44,10 +45,11 @@ function publicMessages(rows) {
 router.get('/session', async (req, res) => {
   if (!db.enabled) return res.json({ enabled: false });
   const ai = chat.enabled;
+  const needEmail = await calendar.needsEmail().catch(() => false);
   try {
     const contact = await db.getContactByVisitor(req.cookies[COOKIE]);
-    if (!contact) return res.json({ enabled: true, ai, consentText: CONSENT_TEXT });
-    res.json({ enabled: true, ai, name: contact.name, pub: contact.pub_name, town: contact.town, messages: publicMessages(await db.getMessages(contact.id, 30)) });
+    if (!contact) return res.json({ enabled: true, ai, needEmail, consentText: CONSENT_TEXT });
+    res.json({ enabled: true, ai, needEmail, name: contact.name, pub: contact.pub_name, town: contact.town, messages: publicMessages(await db.getMessages(contact.id, 30)) });
   } catch (e) {
     console.error('[chat session]', e);
     res.json({ enabled: false });
@@ -122,6 +124,9 @@ router.post('/book', async (req, res) => {
   const page = clean(req.body.page, 100);
   if (!name || !pub || !town) return res.status(400).json({ error: 'Something\u2019s missing. Start again and fill in each step.', step: 'name' });
   if (!via) return res.status(400).json({ error: 'That doesn\u2019t look like a phone number or email. Try again.', step: 'contact' });
+  if (!via.email && (await calendar.needsEmail().catch(() => false))) {
+    return res.status(400).json({ error: 'We need an email address to send your calendar invite. Please enter your email.', step: 'contact' });
+  }
   try {
     let contact = await db.getContactByVisitor(req.cookies[COOKIE]);
     if (!contact) {
@@ -137,6 +142,7 @@ router.post('/book', async (req, res) => {
     try {
       call = await calendar.bookCall(contact, req.body.start);
     } catch (e) {
+      console.error('[book] booking failed', e.message);
       return res.status(409).json({ error: 'Sorry, that time has just gone. Pick another.', step: 'slot' });
     }
     await db.advanceStage(contact.id, 'call_booked');
@@ -144,7 +150,7 @@ router.post('/book', async (req, res) => {
       try { await db.addReminder(contact.id, new Date(), `Phone ${via.phone} to confirm the ${call.label} call`); }
       catch (e) { console.error('[book] reminder', e.message); }
     }
-    const how = via.email ? `by email at ${via.email}${call.googleEnabled ? ', with a calendar invite' : ''}` : `by phone on ${via.phone}`;
+    const how = via.email ? `by email at ${via.email}${call.googleEnabled || call.zohoBookings ? ', with a calendar invite' : ''}` : `by phone on ${via.phone}`;
     const done = `You're booked in for ${call.label} (UK time). We'll confirm ${how}. Speak soon, ${name.split(' ')[0]}!`;
     // Keep the exchange in the CRM transcript.
     const log = [
@@ -157,6 +163,7 @@ router.post('/book', async (req, res) => {
     ];
     for (const [role, text] of log) await db.addMessage(contact.id, role, text, page);
     notify.newLead(await db.getContact(contact.id), { callLabel: call.label });
+    zoho.queueSync(contact.id);
     res.json({ ok: true, label: call.label, message: done });
   } catch (e) {
     console.error('[book]', e);

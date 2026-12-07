@@ -113,6 +113,7 @@ router.post('/leads/:id', express.urlencoded({ extended: false }), async (req, r
   try {
     const { name, email, phone, pub_name, town, kind, stage, score } = req.body;
     await db.updateContact(req.params.id, { name, email, phone, pub_name, town, kind, stage, score });
+    require('../lib/zoho').queueSync(req.params.id);
     res.redirect(303, `/admin/leads/${req.params.id}?saved=1`);
   } catch (e) { next(e); }
 });
@@ -169,6 +170,46 @@ router.post('/reminders/:rid/:action(done|undo|delete)', async (req, res, next) 
     if (req.query.from === 'list') return res.redirect(303, '/admin');
     res.redirect(303, `/admin/leads/${r.contact_id}?saved=reminder-${req.params.action}#reminders`);
   } catch (e) { next(e); }
+});
+
+// ---------- Zoho connection ----------
+const zoho = require('../lib/zoho');
+router.get('/zoho', async (req, res, next) => {
+  try {
+    const status = await zoho.status();
+    let catalogue = null, catalogueError = null;
+    if (status.connected && req.query.services === '1') {
+      try { catalogue = await zoho.bookingsCatalogue(); } catch (e) { catalogueError = e.message; }
+    }
+    res.render('admin/zoho', { title: 'Zoho | Barrel & Stone CRM', description: '', status, catalogue, catalogueError, scopes: zoho.SCOPES, msg: req.query.msg || '', err: req.query.err || '' });
+  } catch (e) { next(e); }
+});
+router.post('/zoho/connect', express.urlencoded({ extended: false }), async (req, res) => {
+  try {
+    await zoho.exchangeGrant(req.body.code || '');
+    res.redirect(303, '/admin/zoho?msg=connected');
+  } catch (e) {
+    res.redirect(303, '/admin/zoho?err=' + encodeURIComponent(e.message));
+  }
+});
+router.post('/zoho/disconnect', async (req, res) => {
+  await zoho.disconnect();
+  res.redirect(303, '/admin/zoho?msg=disconnected');
+});
+router.post('/zoho/bookings', express.urlencoded({ extended: false }), async (req, res) => {
+  const [service, staff] = String(req.body.choice || '').split(':');
+  await db.setSetting('bookings_service_id', service || null);
+  await db.setSetting('bookings_staff_id', staff || null);
+  res.redirect(303, '/admin/zoho?msg=' + (service ? 'bookings' : 'bookings-off'));
+});
+router.post('/zoho/backfill', async (req, res) => {
+  const ids = await db.contactsForZohoBackfill();
+  (async () => { for (const id of ids) { await zoho.syncContact(id); await new Promise((r) => setTimeout(r, 400)); } })();
+  res.redirect(303, '/admin/zoho?msg=backfill-' + ids.length);
+});
+router.post('/leads/:id/zoho', async (req, res) => {
+  await zoho.syncContact(req.params.id);
+  res.redirect(303, `/admin/leads/${req.params.id}`);
 });
 
 router.post('/leads/:id/delete', express.urlencoded({ extended: false }), async (req, res, next) => {

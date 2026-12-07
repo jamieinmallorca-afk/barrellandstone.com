@@ -142,6 +142,13 @@
     </form>
 
     <section class="card small">
+      <h2 class="admin-h2">Zoho</h2>
+      <% if (lead.zoho_lead_id) { %><p>Synced <%= fmtDate(lead.zoho_synced_at) %>. Zoho lead ID <%= lead.zoho_lead_id %>.</p><% } else if (lead.kind === 'customer' || (!lead.email && !lead.phone)) { %><p class="muted">Not sent to Zoho: only businesses with an email or phone are synced.</p><% } else { %><p class="muted">Not synced yet.</p><% } %>
+      <% if (lead.zoho_error) { %><p class="late">Last error: <%= lead.zoho_error %></p><% } %>
+      <form method="post" action="/admin/leads/<%= lead.id %>/zoho"><button class="btn btn-outline btn-sm" type="submit">Send to Zoho now</button></form>
+    </section>
+
+    <section class="card small">
       <h2 class="admin-h2">Lead source</h2>
       <p><strong><%= lead.lead_source || 'Not tracked' %></strong><% if (lead.lead_source_detail) { %><br><span class="muted"><%= lead.lead_source_detail %></span><% } %></p>
       <% const at = lead.attribution || {}; const ft = at.first || {}; %>

@@ -1,0 +1,80 @@
+<%- include('_top') %>
+<div class="admin-head"><h1>Zoho</h1></div>
+
+<% const msgs = { connected: 'Zoho connected. New leads will now be sent to Zoho CRM.', disconnected: 'Zoho disconnected.', bookings: 'Zoho Bookings service saved. B&S now offers that diary and books into Zoho Bookings.', 'bookings-off': 'Zoho Bookings switched off. Calls use the built-in diary again.' };
+   const m = msgs[msg] || (msg.startsWith('backfill-') ? `Sending ${msg.split('-')[1]} existing leads to Zoho in the background.` : ''); %>
+<% if (m) { %><div class="notice notice-ok" role="status"><p><%= m %></p></div><% } %>
+<% if (err) { %><div class="notice notice-error" role="alert"><p><%= err %></p></div><% } %>
+
+<div class="lead-grid">
+  <div>
+    <section class="card">
+      <h2 class="admin-h2">1. Connection</h2>
+      <% if (!status.hasClient) { %>
+        <p>Add <code>ZOHO_CLIENT_ID</code> and <code>ZOHO_CLIENT_SECRET</code> to the website service in Railway (from your Self Client at <a href="https://api-console.zoho.eu" target="_blank" rel="noopener">api-console.zoho.eu</a>), wait for the redeploy, then come back here.</p>
+      <% } else if (!status.connected) { %>
+        <p>In <a href="https://api-console.zoho.eu" target="_blank" rel="noopener">api-console.zoho.eu</a> → your Self Client → <strong>Generate Code</strong>, enter this scope, choose <strong>10 minutes</strong>, then paste the code below straight away.</p>
+        <p><code class="scope"><%= scopes %></code></p>
+        <form class="inline-form" method="post" action="/admin/zoho/connect">
+          <label class="grow">Grant code <input name="code" required autocomplete="off" placeholder="1000.xxxx.xxxx"></label>
+          <button class="btn btn-tomato btn-sm" type="submit">Connect Zoho</button>
+        </form>
+      <% } else { %>
+        <p><strong>Connected</strong> (<%= status.accounts.replace('https://accounts.', '') %>).</p>
+        <% if (status.error) { %><p class="late"><%= status.error %></p><% } %>
+        <% if (status.scopes && !/bookings/i.test(status.scopes)) { %><p class="late">This connection doesn't include Zoho Bookings. To use Bookings, disconnect and reconnect with the full scope list.</p><% } %>
+        <p>Lead owner: <% if (status.owner) { %><strong><%= status.owner.name %></strong> (<%= status.owner.email %>)<% } else { %><span class="late">no active Zoho user with the email <%= status.ownerEmail %>, so leads go to the connecting user. Set <code>ZOHO_LEAD_OWNER_EMAIL</code> if it's a different address.</span><% } %></p>
+        <div class="cta-row">
+          <form method="post" action="/admin/zoho/backfill"><button class="btn btn-outline btn-sm" type="submit">Send existing leads to Zoho</button></form>
+          <form method="post" action="/admin/zoho/disconnect"><button class="linkish small" type="submit">Disconnect</button></form>
+        </div>
+      <% } %>
+    </section>
+
+    <% if (status.connected) { %>
+    <section class="card">
+      <h2 class="admin-h2">2. Zoho Bookings for discovery calls</h2>
+      <% if (status.bookings) { %>
+        <p><strong>On.</strong> Service <%= status.bookings.service %>, staff <%= status.bookings.staff %>. B&amp;S shows this diary's free times and books into Zoho Bookings, which sends the invite, reminders and meeting link.</p>
+      <% } else { %>
+        <p>Off. Calls use the built-in diary. Create a "Discovery call" service in Zoho Bookings first, then load your services here and pick it.</p>
+      <% } %>
+      <% if (!catalogue) { %>
+        <p><a class="btn btn-outline btn-sm" href="/admin/zoho?services=1">Load Zoho Bookings services</a></p>
+        <% if (catalogueError) { %><p class="late"><%= catalogueError %></p><% } %>
+      <% } else { %>
+        <form class="inline-form" method="post" action="/admin/zoho/bookings">
+          <label class="grow">Service and person
+            <select name="choice">
+              <option value="">Off (use built-in diary)</option>
+              <% catalogue.forEach(sv => sv.staff.forEach(st => { %>
+                <option value="<%= sv.id %>:<%= st.id %>" <%= status.bookings && status.bookings.service == sv.id && status.bookings.staff == st.id ? 'selected' : '' %>><%= sv.name %> (<%= sv.duration %>) with <%= st.name %><%= st.email ? ' – ' + st.email : '' %></option>
+              <% })) %>
+            </select>
+          </label>
+          <button class="btn btn-tomato btn-sm" type="submit">Save</button>
+        </form>
+        <% if (!catalogue.length) { %><p class="muted">No services found in Zoho Bookings yet.</p><% } %>
+      <% } %>
+    </section>
+    <% } %>
+  </div>
+
+  <aside>
+    <% if (status.connected && status.customFields) { %>
+    <section class="card small">
+      <h2 class="admin-h2">Fields in Zoho Leads</h2>
+      <p>Create these as custom fields in Zoho (Setup → Modules → Leads). Any that exist are filled automatically; the rest go in the Description.</p>
+      <ul class="field-list">
+        <% status.customFields.forEach(f => { %><li class="<%= f.found ? 'ok' : '' %>"><%= f.found ? '✓' : '○' %> <%= f.label %></li><% }) %>
+      </ul>
+      <h2 class="admin-h2">Lead Source picklist</h2>
+      <p>Add these values to the Lead Source picklist so the channel is recorded exactly. Until then the nearest standard value is used.</p>
+      <ul class="field-list">
+        <% ['Google search','Paid advertising','Social media','Referrals','Email campaigns','Trade shows and events','Existing customer recommendations','Direct website visits'].forEach(v => { const ok = status.leadSourceValues.includes(v); %><li class="<%= ok ? 'ok' : '' %>"><%= ok ? '✓' : '○' %> <%= v %></li><% }) %>
+      </ul>
+    </section>
+    <% } %>
+  </aside>
+</div>
+<%- include('_bottom') %>

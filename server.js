@@ -8,6 +8,7 @@ const chat = require('./lib/chat');
 const { findPubs } = require('./lib/search');
 const attribution = require('./lib/attribution');
 const notify = require('./lib/notify');
+const zoho = require('./lib/zoho');
 const { router: chatRouter, CONSENT_TEXT } = require('./routes/chat');
 const adminRouter = require('./routes/admin');
 
@@ -118,6 +119,7 @@ app.post('/brochure', async (req, res) => {
         attribution: { ...att, firstTouch: src.firstTouch, lastTouch: src.lastTouch },
       });
       notify.newLead(c);
+      zoho.queueSync(c.id);
       await db.addReminder(c.id, new Date(), brochureUrl() ? `Follow up brochure download: ${business}` : `Email the brochure to ${email} (${business})`);
     } catch (e) {
       console.error('[brochure] CRM save failed', e.message);
@@ -213,6 +215,7 @@ app.post('/enquiry', async (req, res) => {
       console.error('[enquiry] CRM save failed', e.message);
     }
   }
+  if (lead) zoho.queueSync(lead.id);
   notify.newLead(lead || {
     id: '', source: 'enquiry_form', name, pub_name: company, email, phone: clean(b.phone, 40), town: clean(b.town, 80),
     notes: clean(b.message, 2000), qualification, lead_source: src.leadSource, lead_source_detail: src.leadSourceDetail,

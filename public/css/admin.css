@@ -103,3 +103,7 @@
 .note-list p { margin: .2rem 0 0; white-space: pre-wrap; }
 .note-meta { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .note-meta form { margin: 0; }
+.scope { display: inline-block; padding: .4rem .6rem; background: var(--white); border: 1px solid var(--line); border-radius: 6px; word-break: break-all; font-size: .85rem; }
+.field-list { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .25rem; color: var(--muted); }
+.field-list li.ok { color: #2f6b2a; font-weight: 600; }
+.cta-row form { margin: 0; }

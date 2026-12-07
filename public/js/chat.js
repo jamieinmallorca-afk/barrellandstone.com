@@ -192,7 +192,7 @@
     name:    { q: function () { return 'Let\u2019s arrange your tasting. It starts with a short call, and I just need four quick answers. What\u2019s your name?'; }, ph: 'Your name', ac: 'name' },
     pub:     { q: function () { return (bk.returning ? 'Hi ' + first(bk.name) + ', let\u2019s arrange your tasting. ' : 'Thanks, ' + first(bk.name) + '. ') + 'What\u2019s the name of your business?'; }, ph: 'Pub, hotel, club or restaurant', ac: 'organization' },
     town:    { q: function () { return 'And where is ' + bk.pub + '? A town or postcode is fine.'; }, ph: 'e.g. Marlow or SL7 1AB', ac: 'address-level2' },
-    contact: { q: function () { return 'Last thing: what\u2019s the best phone number or email to confirm ' + bk.slot.label + '?'; }, ph: 'Phone or email', ac: 'email' },
+    contact: { q: function () { return state.needEmail ? 'Last thing: what\u2019s your email? We\u2019ll send the calendar invite for ' + bk.slot.label + ' there.' : 'Last thing: what\u2019s the best phone number or email to confirm ' + bk.slot.label + '?'; }, ph: 'Phone or email', ac: 'email' },
   };
   function first(n) { return String(n || '').split(/\s+/)[0]; }
   function bookErr(msg) { var e = book.querySelector('.bas-error'); e.textContent = msg || ''; e.hidden = !msg; }
@@ -216,7 +216,7 @@
     book.querySelector('.bas-book-row').hidden = false;
     bookInput.hidden = false;
     bookInput.value = '';
-    bookInput.placeholder = st.ph;
+    bookInput.placeholder = step === 'contact' && state.needEmail ? 'Your email address' : st.ph;
     bookInput.setAttribute('autocomplete', st.ac);
     bookInput.inputMode = step === 'contact' ? 'email' : 'text';
     var last = step === 'contact';
@@ -264,6 +264,7 @@
     if (bk.step === 'contact') {
       var isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
       var isPhone = /^\+?\d{10,14}$/.test(v.replace(/[\s().-]/g, ''));
+      if (state.needEmail && !isEmail) { bookErr('Enter your email address so we can send the calendar invite.'); return; }
       if (!isEmail && !isPhone) { bookErr('Enter a phone number (e.g. 07700 900123) or an email address.'); return; }
       var consent = book.querySelector('.bas-book-consent input');
       if (!state.started && !consent.checked) { bookErr('Tick the box so we can store your details and confirm the call.'); return; }
@@ -315,6 +316,7 @@
     if (!j.enabled) return;
     state.consentText = j.consentText || 'I agree to Barrel & Stone storing my name, the details I share and this conversation so they can answer my questions and, if I ask, arrange a call.';
     state.ai = j.ai !== false;
+    state.needEmail = !!j.needEmail;
     state.pub = j.pub || '';
     state.town = j.town || '';
     build();
