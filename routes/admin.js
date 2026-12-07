@@ -46,29 +46,6 @@ router.use((req, res, next) => {
   if (process.env.ADMIN_PASSWORD && safeEqual(req.cookies[COOKIE] || '', token())) return next();
   res.redirect(303, '/admin/login');
 });
-// ---------- Design V2 preview (admin only) ----------
-const v2Photos = {
-  'rustic-classic': 'pizza-rustic-classic', 'nice-and-spicy': 'pizza-nice-and-spicy', 'gone-trufflin': 'pizza-gone-trufflin',
-  'rock-the-parma': 'pizza-rock-the-parma', 'garden-club': 'pizza-garden-club', 'the-works': 'pizza-the-works',
-};
-function v2Locals(req, res) {
-  const menu = req.app.locals.menu;
-  return {
-    description: '', noindex: true, v2Photos,
-    pizzas: menu.pizzas, sides: menu.sides, drinks: menu.drinks,
-    favourites: menu.pizzas.filter((p) => p.signature),
-    venues: req.app.locals.venues,
-    fmtPrice: (n) => '£' + (Number.isInteger(n) ? n : n.toFixed(2)),
-  };
-}
-router.get('/v2', (req, res) => res.render('v2/index', { ...v2Locals(req, res), title: 'V2 preview | Barrel & Stone', page: 'home' }));
-router.get('/v1', (req, res) => {
-  const menu = req.app.locals.menu;
-  res.render('index-v1', { ...v2Locals(req, res), path: '/', title: 'V1 consumer homepage | Barrel & Stone', signature: menu.pizzas.filter((p) => p.signature), venues: req.app.locals.venues.slice(0, 3), tagLabels: {} });
-});
-router.get('/v3', (req, res) => res.render('v3/index', { ...v2Locals(req, res), title: 'V3 preview | Barrel & Stone', page: 'home' }));
-router.get('/v2/menu', (req, res) => res.render('v2/menu', { ...v2Locals(req, res), title: 'V2 menu preview | Barrel & Stone', page: 'menu' }));
-
 router.use((req, res, next) => {
   if (!db.enabled) return res.status(503).render('admin/setup', { title: 'CRM setup | Barrel & Stone', description: '' });
   next();

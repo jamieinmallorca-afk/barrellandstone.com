@@ -86,8 +86,6 @@ Bas will then only offer times that are free in that calendar, and each booking 
 | `/privacy` | Privacy notice (draft) |
 | `/partners` | Partner login **placeholder** (no accounts yet) |
 | `/admin` | CRM (password protected) |
-| `/admin/v3` | Design V3 preview: oxblood/mustard/bone pub palette, Young Serif, beer-mat pizzas (CRM login required) |
-| `/admin/v2`, `/admin/v2/menu` | Design V2 preview: olive/cream/charcoal/terracotta, photography-led (CRM login required, not indexed) |
 
 Old WordPress URLs (`/contact/`, `/my-account/`, `/our-story/`, `/menu/`) 301-redirect to the new pages.
 
@@ -99,7 +97,7 @@ Old WordPress URLs (`/contact/`, `/my-account/`, `/our-story/`, `/menu/`) 301-re
 
 ## Homepage (revised Dec 2026)
 
-The homepage is the client's revised B2B concept: artisan pizza and the complete Pizza Solution for UK hospitality. Sections link from the nav as `/#pizzas`, `/#solution`, `/#why-partner`, `/#partners`, `/#story` and `/#contact`. The previous consumer homepage is kept at `/admin/v1` (CRM login).
+The homepage is the client's revised B2B concept: artisan pizza and the complete Pizza Solution for UK hospitality. Sections link from the nav as `/#pizzas`, `/#solution`, `/#why-partner`, `/#partners`, `/#story` and `/#contact`.
 
 Still to be supplied (see `data/site.json` → `_todo`):
 - Photos: `public/img/b2b-hero`, `b2b-range`, `b2b-testimonial`, `b2b-menu`, `b2b-story` (jpg/png/webp)
