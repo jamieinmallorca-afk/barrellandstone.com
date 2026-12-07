@@ -3,24 +3,25 @@
   <div class="wrap footer-grid">
     <div>
       <% const flogo = findImage('logo'); if (flogo) { %><img class="logo-footer" src="<%= flogo %>" alt="Barrel & Stone" width="104" height="104" loading="lazy"><% } else { %><p class="wordmark wordmark-footer">Barrel <span class="amp">&amp;</span> Stone</p><% } %>
-      <p class="muted">Thin, crispy stone-baked pizza, made fresh behind the bar at pubs across the UK.</p>
+      <p class="muted">Artisan pizza for UK hospitality. Great pizza, made simple. Established <%= site.established || 2015 %>.</p>
     </div>
     <div>
-      <h2 class="footer-h">Eat</h2>
+      <h2 class="footer-h">The Pizza Solution</h2>
       <ul>
-        <li><a href="/menu">Our pizzas</a></li>
-        <li><a href="/menu#allergens">Allergens</a></li>
-        <li><a href="/find">Find a pub</a></li>
-        <li><a href="/why-barrel-and-stone">Why Barrel &amp; Stone</a></li>
-        <li><a href="<%= site.delivery.justEat %>" rel="noopener">Order on Just Eat</a></li>
+        <li><a href="/#pizzas">Our pizzas</a></li>
+        <li><a href="/#solution">Pizza Solution</a></li>
+        <li><a href="/#why-partner">Why partner</a></li>
+        <li><a href="/#faq">Questions</a></li>
+        <li><a href="/#brochure">Brochure</a></li>
       </ul>
     </div>
     <div>
-      <h2 class="footer-h">Partner with us</h2>
+      <h2 class="footer-h">Partners</h2>
       <ul>
-        <li><a href="/for-pubs">Pizza for your pub</a></li>
-        <li><a href="/for-pubs#faq">Questions</a></li>
+        <li><a href="/#contact">Become a partner</a></li>
         <li><a href="/partners">Partner login</a></li>
+        <li><a href="/find">Find a partner venue</a></li>
+        <li><a href="/menu">Menu and allergens</a></li>
       </ul>
     </div>
     <div>

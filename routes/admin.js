@@ -19,7 +19,7 @@ router.use((req, res, next) => {
   res.set('X-Robots-Tag', 'noindex, nofollow');
   res.locals.noindex = true;
   res.locals.stageLabels = { new: 'New', qualified: 'Qualified', call_booked: 'Call booked', won: 'Won', lost: 'Lost' };
-  res.locals.kindLabels = { unknown: 'Unknown', pub_owner: 'Pub owner', customer: 'Customer' };
+  res.locals.kindLabels = { unknown: 'Unknown', pub_owner: 'Business', customer: 'Customer' };
   res.locals.fmtDate = (d) => d ? new Intl.DateTimeFormat('en-GB', { timeZone: calendar.TZ, dateStyle: 'medium', timeStyle: 'short' }).format(new Date(d)) : '';
   res.locals.callLabel = (d) => calendar.label(new Date(d));
   res.locals.dayLabel = (d) => d ? new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(d)) : '';
@@ -62,6 +62,10 @@ function v2Locals(req, res) {
   };
 }
 router.get('/v2', (req, res) => res.render('v2/index', { ...v2Locals(req, res), title: 'V2 preview | Barrel & Stone', page: 'home' }));
+router.get('/v1', (req, res) => {
+  const menu = req.app.locals.menu;
+  res.render('index-v1', { ...v2Locals(req, res), path: '/', title: 'V1 consumer homepage | Barrel & Stone', signature: menu.pizzas.filter((p) => p.signature), venues: req.app.locals.venues.slice(0, 3), tagLabels: {} });
+});
 router.get('/v3', (req, res) => res.render('v3/index', { ...v2Locals(req, res), title: 'V3 preview | Barrel & Stone', page: 'home' }));
 router.get('/v2/menu', (req, res) => res.render('v2/menu', { ...v2Locals(req, res), title: 'V2 menu preview | Barrel & Stone', page: 'menu' }));
 

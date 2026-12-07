@@ -1,0 +1,128 @@
+<% const fmtP = n => '£' + (Number.isInteger(n) ? n : n.toFixed(2)); %>
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<section class="hero">
+      <div class="hero-text">
+        <h1 class="hero-title">Stone&#8209;baked pizza at your local</h1>
+        <p class="lede">Thin, crispy pizza made fresh behind the bar, with Fior di Latte, proper Italian cured meats and a pint of something brewed down the road.</p>
+        <form class="finder" action="/find" method="get" role="search">
+          <label for="q">Find a Barrel &amp; Stone pub</label>
+          <div class="finder-row">
+            <input id="q" name="q" type="search" placeholder="Postcode or town, e.g. SL7 1AB or Marlow" autocomplete="postal-code">
+            <button class="btn btn-tomato" type="submit">Find a pub</button>
+          </div>
+          <p class="finder-note">Find your nearest pub serving Barrel &amp; Stone pizza.</p>
+        </form>
+      </div>
+      <div class="hero-media">
+        <%- include('partials/img', { slot: 'hero', alt: 'A Barrel & Stone pizza just out of the stone oven', label: 'Hero: whole pizza fresh from the oven', klass: 'hero-photo', eager: true }) %>
+      </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Five worth the walk</h2>
+      <a class="text-link" href="/menu">See the full menu</a>
+    </div>
+    <ul class="pizza-rail">
+      <% signature.forEach(p => { %>
+        <li class="pizza-card">
+          <%- include('partials/img', { slot: 'pizza-' + p.id, alt: p.name + ' pizza', label: p.name, klass: 'square' }) %>
+          <h3><%= p.name %></h3>
+          <p><%= p.tagline %></p>
+          <p class="card-meta"><%- include('partials/diet', { tags: p.tags }) %> <span>8″ <%= fmtP(p.prices['8']) %>, 12″ <%= fmtP(p.prices['12']) %></span></p>
+        </li>
+      <% }) %>
+    </ul>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="section-head section-head-stack">
+      <h2>Made fresh, not mass produced</h2>
+      <p class="lede">Made behind the bar, not in a factory. Every Barrel &amp; Stone pizza is put together by hand in the pub you're sitting in.</p>
+    </div>
+    <ol class="process">
+      <li>
+        <%- include('partials/img', { slot: 'process', alt: 'Hands stretching pizza dough', label: 'The dough' }) %>
+        <h3>The dough</h3>
+        <p>Re-milled durum semolina bases, hand-stretched to order for a thin, light crust.</p>
+      </li>
+      <li>
+        <%- include('partials/img', { slot: 'ingredients', alt: 'Italian ingredients laid out on a table', label: 'The ingredients' }) %>
+        <h3>The ingredients</h3>
+        <p>Fior di Latte, 18-month Parma ham, Calabrian 'nduja and our own oregano-infused tomato sauce.</p>
+      </li>
+      <li>
+        <img class="photo" src="/img/v2/pizzeria.webp?v=<%= v %>" alt="A stone-baked pizza on a wooden peel in front of the oven" loading="lazy">
+        <h3>The oven</h3>
+        <p>Baked on stone, hotter than a conventional oven, so the base comes out properly crisp in minutes.</p>
+      </li>
+    </ol>
+    <p class="cta-row process-cta"><a class="btn btn-outline" href="/why-barrel-and-stone">Why Barrel &amp; Stone</a> <a class="btn btn-outline" href="/menu#allergens">Allergen guide</a></p>
+  </div>
+</section>
+
+<section class="split">
+  <div class="split-photo">
+    <%- include('partials/img', { slot: 'pub-table', alt: 'A pizza and a pint on a pub table', label: 'Pizza and a pint on a pub table' }) %>
+  </div>
+  <div class="split-text">
+    <h2>Pizza belongs at the pub</h2>
+    <p class="lede">A proper pint. A pizza to share. Your mates round the table. That's the whole idea.</p>
+    <p>Every Barrel &amp; Stone pub pours at least one beer brewed nearby, with Italian red, white and rosé picked to go with the pizza. Eat in, take it home, or get it delivered.</p>
+    <a class="btn btn-tomato" href="/find">Find your local</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Your nearest Barrel &amp; Stone</h2>
+      <a class="text-link" href="/find">See every pub</a>
+    </div>
+    <ul class="venue-list venue-list-compact">
+      <% venues.forEach(v => { %>
+        <li class="venue">
+          <h3><%= v.name %>, <%= v.town %></h3>
+          <p class="muted"><%= v.address %></p>
+          <p><%= v.hours %></p>
+          <a class="text-link" href="/find?q=<%= encodeURIComponent(v.town) %>">Directions and delivery</a>
+        </li>
+      <% }) %>
+    </ul>
+  </div>
+</section>
+
+<section class="bring">
+  <div class="wrap bring-grid">
+    <div>
+      <h2>Bring Barrel &amp; Stone to your pub</h2>
+      <p class="lede">Add a pizza menu any of your team can make, and serve food from open to close without hiring a chef.</p>
+      <ul class="bring-list">
+        <li>Longer food hours without a chef's wage bill</li>
+        <li>Oven, ingredients and training included</li>
+        <li>Deliveroo and Just Eat set up for you</li>
+        <li>Menus, signage and marketing ready on day one</li>
+      </ul>
+    </div>
+    <div class="bring-steps">
+      <h3>Getting started is simple</h3>
+      <ol class="steps">
+        <li><h3>We talk</h3><p>A 30-minute call about your pub, your kitchen and your trade.</p></li>
+        <li><h3>We set you up</h3><p>Oven installed, stock delivered, team trained, menus printed, delivery live.</p></li>
+        <li><h3>You start selling</h3><p>Usually within a few weeks of that first call.</p></li>
+      </ol>
+      <div class="cta-row">
+        <a class="btn btn-tomato" href="/for-pubs#talk" data-book-call>Book a call</a>
+        <a class="btn btn-outline-light" href="/for-pubs">See how it works</a>
+        <button class="btn btn-outline-light" type="button" data-open-bas hidden>Ask Bas</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

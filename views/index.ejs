@@ -1,128 +1,281 @@
-<% const fmtP = n => '£' + (Number.isInteger(n) ? n : n.toFixed(2)); %>
-<%- include('partials/head') %>
+<%
+const faqs = [
+  ['Do I need a specialist chef?', 'No. We provide training for straightforward preparation.'],
+  ['What equipment will I need?', 'We recommend equipment suited to your kitchen.'],
+  ['How much space do I need?', 'We discuss your layout and requirements.'],
+  ['How profitable could pizza be?', 'We discuss costs, selling prices and potential margins privately.'],
+  ['Why premium prices?', 'Premium ingredients, stone-baked bases and complete support.'],
+  ['Minimum orders or contracts?', 'Applicable terms are explained before commitment.'],
+  ['How often do you deliver?', 'Twice weekly across much of the UK, subject to location.'],
+  ['How quickly can I start?', 'We agree a practical launch timetable.'],
+  ['What support will I receive?', 'Training, marketing, menu advice and ongoing assistance.'],
+];
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+const team = site.team || [];
+%>
+<%- include('partials/head', { extraHead: '<script type="application/ld+json">' + JSON.stringify(faqLd) + '</script>' }) %>
 <%- include('partials/header') %>
 
-<section class="hero">
-      <div class="hero-text">
-        <h1 class="hero-title">Stone&#8209;baked pizza at your local</h1>
-        <p class="lede">Thin, crispy pizza made fresh behind the bar, with Fior di Latte, proper Italian cured meats and a pint of something brewed down the road.</p>
-        <form class="finder" action="/find" method="get" role="search">
-          <label for="q">Find a Barrel &amp; Stone pub</label>
-          <div class="finder-row">
-            <input id="q" name="q" type="search" placeholder="Postcode or town, e.g. SL7 1AB or Marlow" autocomplete="postal-code">
-            <button class="btn btn-tomato" type="submit">Find a pub</button>
-          </div>
-          <p class="finder-note">Find your nearest pub serving Barrel &amp; Stone pizza.</p>
-        </form>
+<div class="b2b">
+
+  <section class="b2b-panel b2b-dark b2b-split" id="top">
+    <div class="b2b-split-text">
+      <p class="b2b-eyebrow">Artisan pizza for UK hospitality</p>
+      <h1 class="b2b-title">Great pizza.<br><em>Made simple.</em></h1>
+      <p class="b2b-strap">Exceptional pizza. Simple preparation. Better business.</p>
+      <p>Everything your hospitality business needs to create a successful pizza offer, without the complexity of a traditional pizza kitchen.</p>
+      <div class="b2b-ctas">
+        <a class="b2b-btn" href="#contact" data-book-call>Arrange a tasting</a>
+        <a class="b2b-link" href="#solution">Explore the Pizza Solution</a>
       </div>
-      <div class="hero-media">
-        <%- include('partials/img', { slot: 'hero', alt: 'A Barrel & Stone pizza just out of the stone oven', label: 'Hero: whole pizza fresh from the oven', klass: 'hero-photo', eager: true }) %>
-      </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Five worth the walk</h2>
-      <a class="text-link" href="/menu">See the full menu</a>
     </div>
-    <ul class="pizza-rail">
-      <% signature.forEach(p => { %>
-        <li class="pizza-card">
-          <%- include('partials/img', { slot: 'pizza-' + p.id, alt: p.name + ' pizza', label: p.name, klass: 'square' }) %>
-          <h3><%= p.name %></h3>
-          <p><%= p.tagline %></p>
-          <p class="card-meta"><%- include('partials/diet', { tags: p.tags }) %> <span>8″ <%= fmtP(p.prices['8']) %>, 12″ <%= fmtP(p.prices['12']) %></span></p>
-        </li>
-      <% }) %>
-    </ul>
-  </div>
-</section>
-
-<section class="section section-alt">
-  <div class="wrap">
-    <div class="section-head section-head-stack">
-      <h2>Made fresh, not mass produced</h2>
-      <p class="lede">Made behind the bar, not in a factory. Every Barrel &amp; Stone pizza is put together by hand in the pub you're sitting in.</p>
+    <div class="b2b-split-media">
+      <%- include('partials/img', { slot: 'b2b-hero', alt: 'A freshly baked Barrel & Stone pizza', label: 'Hero pizza photo', klass: 'b2b-photo', eager: true }) %>
     </div>
-    <ol class="process">
-      <li>
-        <%- include('partials/img', { slot: 'process', alt: 'Hands stretching pizza dough', label: 'The dough' }) %>
-        <h3>The dough</h3>
-        <p>Re-milled durum semolina bases, hand-stretched to order for a thin, light crust.</p>
-      </li>
-      <li>
-        <%- include('partials/img', { slot: 'ingredients', alt: 'Italian ingredients laid out on a table', label: 'The ingredients' }) %>
-        <h3>The ingredients</h3>
-        <p>Fior di Latte, 18-month Parma ham, Calabrian 'nduja and our own oregano-infused tomato sauce.</p>
-      </li>
-      <li>
-        <img class="photo" src="/img/v2/pizzeria.webp?v=<%= v %>" alt="A stone-baked pizza on a wooden peel in front of the oven" loading="lazy">
-        <h3>The oven</h3>
-        <p>Baked on stone, hotter than a conventional oven, so the base comes out properly crisp in minutes.</p>
-      </li>
-    </ol>
-    <p class="cta-row process-cta"><a class="btn btn-outline" href="/why-barrel-and-stone">Why Barrel &amp; Stone</a> <a class="btn btn-outline" href="/menu#allergens">Allergen guide</a></p>
-  </div>
-</section>
+  </section>
 
-<section class="split">
-  <div class="split-photo">
-    <%- include('partials/img', { slot: 'pub-table', alt: 'A pizza and a pint on a pub table', label: 'Pizza and a pint on a pub table' }) %>
-  </div>
-  <div class="split-text">
-    <h2>Pizza belongs at the pub</h2>
-    <p class="lede">A proper pint. A pizza to share. Your mates round the table. That's the whole idea.</p>
-    <p>Every Barrel &amp; Stone pub pours at least one beer brewed nearby, with Italian red, white and rosé picked to go with the pizza. Eat in, take it home, or get it delivered.</p>
-    <a class="btn btn-tomato" href="/find">Find your local</a>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Your nearest Barrel &amp; Stone</h2>
-      <a class="text-link" href="/find">See every pub</a>
-    </div>
-    <ul class="venue-list venue-list-compact">
-      <% venues.forEach(v => { %>
-        <li class="venue">
-          <h3><%= v.name %>, <%= v.town %></h3>
-          <p class="muted"><%= v.address %></p>
-          <p><%= v.hours %></p>
-          <a class="text-link" href="/find?q=<%= encodeURIComponent(v.town) %>">Directions and delivery</a>
-        </li>
-      <% }) %>
-    </ul>
-  </div>
-</section>
-
-<section class="bring">
-  <div class="wrap bring-grid">
-    <div>
-      <h2>Bring Barrel &amp; Stone to your pub</h2>
-      <p class="lede">Add a pizza menu any of your team can make, and serve food from open to close without hiring a chef.</p>
-      <ul class="bring-list">
-        <li>Longer food hours without a chef's wage bill</li>
-        <li>Oven, ingredients and training included</li>
-        <li>Deliveroo and Just Eat set up for you</li>
-        <li>Menus, signage and marketing ready on day one</li>
+  <section class="b2b-panel b2b-cream" id="trusted">
+    <p class="b2b-eyebrow">Trusted across UK hospitality</p>
+    <h2 class="b2b-title">Good company to keep.</h2>
+    <p>From independent pubs and boutique hotels to some of the UK’s leading hospitality groups.</p>
+    <dl class="b2b-grid">
+      <div><dt>10+ years</dt><dd>Hospitality experience</dd></div>
+      <div><dt>Nationwide</dt><dd>Reliable distribution</dd></div>
+      <div><dt>Hundreds</dt><dd>Of hospitality partners</dd></div>
+      <div><dt>Ex-operators</dt><dd>We understand your business</dd></div>
+    </dl>
+    <% if (logos.length) { %>
+      <ul class="b2b-logos" aria-label="Some of our customers">
+        <% logos.forEach(l => { %><li><img src="<%= l.src %>" alt="<%= l.alt %>" loading="lazy"></li><% }) %>
       </ul>
+    <% } %>
+  </section>
+
+  <section class="b2b-panel b2b-cream b2b-split" id="pizzas">
+    <div class="b2b-split-text">
+      <p class="b2b-eyebrow">Our pizzas</p>
+      <h2 class="b2b-title">Crafted for taste.<br><em>Designed for service.</em></h2>
+      <p>Beautifully crafted dough, carefully selected ingredients and authentic Italian flavours. Our pizzas combine exceptional quality with straightforward preparation, helping you deliver consistent results every time.</p>
+      <div class="b2b-ctas"><a class="b2b-link" href="/menu">Discover our range</a></div>
     </div>
-    <div class="bring-steps">
-      <h3>Getting started is simple</h3>
-      <ol class="steps">
-        <li><h3>We talk</h3><p>A 30-minute call about your pub, your kitchen and your trade.</p></li>
-        <li><h3>We set you up</h3><p>Oven installed, stock delivered, team trained, menus printed, delivery live.</p></li>
-        <li><h3>You start selling</h3><p>Usually within a few weeks of that first call.</p></li>
-      </ol>
-      <div class="cta-row">
-        <a class="btn btn-tomato" href="/for-pubs#talk" data-book-call>Book a call</a>
-        <a class="btn btn-outline-light" href="/for-pubs">See how it works</a>
-        <button class="btn btn-outline-light" type="button" data-open-bas hidden>Ask Bas</button>
+    <div class="b2b-split-media">
+      <%- include('partials/img', { slot: 'b2b-range', alt: 'A Barrel & Stone pizza from our range', label: 'Range pizza photo', klass: 'b2b-photo' }) %>
+    </div>
+    <dl class="b2b-grid b2b-span">
+      <div><dt>Exceptional bases</dt><dd>The foundation of every great pizza.</dd></div>
+      <div><dt>Premium ingredients</dt><dd>Carefully selected for authentic flavour.</dd></div>
+      <div><dt>Stone-baked quality</dt><dd>Exceptional taste and consistency.</dd></div>
+    </dl>
+  </section>
+
+  <section class="b2b-panel b2b-dark" id="process">
+    <p class="b2b-eyebrow">Exceptional pizza without the complexity</p>
+    <h2 class="b2b-title">From oven to plate.</h2>
+    <p>Staffing shortages, limited kitchen space and rising operating costs shouldn’t stop you serving exceptional food.</p>
+    <dl class="b2b-grid">
+      <div><dt>01 Prepare</dt><dd>Straightforward preparation.</dd></div>
+      <div><dt>02 Bake</dt><dd>Quick and consistent cooking.</dd></div>
+      <div><dt>03 Serve</dt><dd>Exceptional pizza, every time.</dd></div>
+      <div>
+        <dt>Preparation video</dt>
+        <% if (site.videos && site.videos.preparation) { %>
+          <dd><a class="b2b-link" href="<%= site.videos.preparation %>" target="_blank" rel="noopener">Watch a real kitchen demonstration</a></dd>
+        <% } else { %>
+          <dd>Real kitchen demonstration coming soon.</dd>
+        <% } %>
       </div>
+    </dl>
+  </section>
+
+  <section class="b2b-panel b2b-cream" id="solution">
+    <p class="b2b-eyebrow">The complete Pizza Solution</p>
+    <h2 class="b2b-title">More than pizza.<br><em>Everything you need to succeed.</em></h2>
+    <p>We work with you to build a successful, sustainable pizza offer, providing the equipment, expertise and support to make it happen.</p>
+    <div class="b2b-ctas"><a class="b2b-link" href="/for-pubs">Explore the complete Pizza Solution</a></div>
+    <dl class="b2b-grid">
+      <div><dt>Equipment</dt><dd>The right equipment for your kitchen and operation.</dd></div>
+      <div><dt>Training</dt><dd>Practical training to get your team serving with confidence.</dd></div>
+      <div><dt>Preparation</dt><dd>Simple guidance for consistently exceptional results.</dd></div>
+      <div><dt>Marketing</dt><dd>Photography, promotional materials and point-of-sale support.</dd></div>
+      <div><dt>Menus</dt><dd>Menu development and pricing guidance.</dd></div>
+      <div><dt>Ongoing support</dt><dd>Real people who understand your business.</dd></div>
+    </dl>
+  </section>
+
+  <section class="b2b-panel b2b-dark" id="why-partner">
+    <p class="b2b-eyebrow">Good food. Good business.</p>
+    <h2 class="b2b-title">Exceptional pizza. Better business.</h2>
+    <p>Great pizza should be as rewarding for your business as it is for your customers.</p>
+    <div class="b2b-ctas"><a class="b2b-link" href="#contact" data-book-call>Discuss your commercial opportunity, privately, for your venue</a></div>
+    <dl class="b2b-grid">
+      <div><dt>Grow food revenue</dt><dd>Introduce or extend your food offer.</dd></div>
+      <div><dt>Protect your margins</dt><dd>Premium menu positioning and portion costs.</dd></div>
+      <div><dt>Reduce labour demands</dt><dd>No specialist pizza chef required.</dd></div>
+      <div><dt>Control waste</dt><dd>Consistent portions and stock management.</dd></div>
+      <div><dt>Make more of your space</dt><dd>Practical solutions for smaller kitchens.</dd></div>
+      <div><dt>Benefit from experience</dt><dd>Work with people who understand hospitality.</dd></div>
+    </dl>
+  </section>
+
+  <section class="b2b-panel b2b-dark b2b-split" id="partners">
+    <div class="b2b-split-text">
+      <p class="b2b-eyebrow">Real people. Real businesses.</p>
+      <h2 class="b2b-title">Don’t just take our word for it.</h2>
+      <p>Hear from hospitality operators who work with us and discover the difference Barrel &amp; Stone makes to their businesses.</p>
     </div>
-  </div>
-</section>
+    <div class="b2b-split-media b2b-video">
+      <%- include('partials/img', { slot: 'b2b-testimonial', alt: 'A Barrel & Stone partner venue, busy with customers', label: 'Partner video still', klass: 'b2b-photo' }) %>
+      <% if (site.videos && site.videos.testimonial) { %>
+        <a class="b2b-play" href="<%= site.videos.testimonial %>" target="_blank" rel="noopener" aria-label="Play partner video"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></a>
+      <% } %>
+    </div>
+    <dl class="b2b-grid b2b-span">
+      <div><dt>Customer video</dt><dd><%= site.videos && site.videos.testimonial ? 'Watch a partner tell their story.' : 'Partner testimonial coming soon.' %></dd></div>
+      <div><dt>Customer results</dt><dd>Partner quotes and a commercial case study coming soon.</dd></div>
+    </dl>
+  </section>
+
+  <section class="b2b-panel b2b-cream" id="who">
+    <p class="b2b-eyebrow">Who we work with</p>
+    <h2 class="b2b-title">Different businesses.<br><em>One great pizza solution.</em></h2>
+    <p>A flexible offer for hospitality businesses of every size.</p>
+    <dl class="b2b-grid">
+      <div><dt>Pubs &amp; bars</dt><dd>Everyday service, sporting events and busy weekends.</dd></div>
+      <div><dt>Hotels</dt><dd>Lounges, terraces, bars and room service.</dd></div>
+      <div><dt>Golf &amp; leisure</dt><dd>Food for members, visitors and events.</dd></div>
+      <div><dt>Restaurants &amp; foodservice</dt><dd>Consistent premium pizza for busy kitchens.</dd></div>
+      <div><dt>National groups</dt><dd>Scalable solutions and dependable nationwide distribution.</dd></div>
+    </dl>
+  </section>
+
+  <section class="b2b-panel b2b-cream b2b-split" id="inspiration">
+    <div class="b2b-split-text">
+      <p class="b2b-eyebrow">Menu inspiration</p>
+      <h2 class="b2b-title">Picture it on your menu.</h2>
+      <p>From casual dining and sharing occasions to room service and events, we’ll help you create the right pizza offer.</p>
+    </div>
+    <div class="b2b-split-media">
+      <%- include('partials/img', { slot: 'b2b-menu', alt: 'Pizza being shared in a busy pub', label: 'Menu inspiration photo', klass: 'b2b-photo' }) %>
+    </div>
+    <dl class="b2b-grid b2b-span">
+      <div><dt>Sharing &amp; social occasions</dt><dd>Pizza and drinks, match days and quiz nights.</dd></div>
+      <div><dt>Premium casual dining</dt><dd>A compelling artisan pizza menu.</dd></div>
+      <div><dt>Events &amp; functions</dt><dd>Pizza stations, parties and terraces.</dd></div>
+      <div><dt>Everyday food service</dt><dd>Flexible lunch and evening menus.</dd></div>
+    </dl>
+  </section>
+
+  <section class="b2b-panel b2b-cream" id="getting-started">
+    <p class="b2b-eyebrow">Becoming a partner</p>
+    <h2 class="b2b-title">Getting started.<br><em>Simple from start to finish.</em></h2>
+    <p>A straightforward route to launching your pizza offer.</p>
+    <div class="b2b-ctas"><a class="b2b-btn" href="#contact" data-book-call>Take the first step</a></div>
+    <dl class="b2b-grid">
+      <div><dt>01 Let’s talk</dt><dd>Tell us about your business, kitchen and ambitions.</dd></div>
+      <div><dt>02 Taste the difference</dt><dd>Experience the quality for yourself.</dd></div>
+      <div><dt>03 Build your solution</dt><dd>Agree range, equipment, menus and commercial arrangements.</dd></div>
+      <div><dt>04 Get ready</dt><dd>Set up your operation and train your team.</dd></div>
+      <div><dt>05 Start selling</dt><dd>Serve exceptional pizza with ongoing support.</dd></div>
+    </dl>
+  </section>
+
+  <section class="b2b-panel b2b-cream b2b-split" id="story">
+    <div class="b2b-split-text">
+      <p class="b2b-eyebrow">Our story</p>
+      <h2 class="b2b-title">We’ve stood behind the bar.</h2>
+      <p>Barrel &amp; Stone was established in 2015 by people who understand hospitality because we’ve lived it ourselves. We understand the pressures of running a business, managing costs, finding good people and delivering a consistently great customer experience.</p>
+      <p>Good people. Great pizza. Lasting relationships. For us, it’s about keeping our promises and treating customers as partners, never simply account numbers.</p>
+    </div>
+    <div class="b2b-split-media">
+      <%- include('partials/img', { slot: 'b2b-story', alt: 'The people behind Barrel & Stone', label: 'Our story photo', klass: 'b2b-photo b2b-photo-tall' }) %>
+    </div>
+  </section>
+
+  <section class="b2b-panel b2b-cream" id="faq">
+    <p class="b2b-eyebrow">Frequently asked questions</p>
+    <h2 class="b2b-title">Questions operators ask us.</h2>
+    <dl class="b2b-grid">
+      <% faqs.forEach(([q, a]) => { %><div><dt><%= q %></dt><dd><%= a %></dd></div><% }) %>
+    </dl>
+  </section>
+
+  <section class="b2b-panel b2b-cream" id="brochure">
+    <p class="b2b-eyebrow">Our brochure</p>
+    <h2 class="b2b-title">Take the full story with you.</h2>
+    <p>Discover our range, the complete Pizza Solution and the benefits of becoming a Barrel &amp; Stone partner.</p>
+    <% if (brochure === 'sent') { %>
+      <div class="b2b-notice" role="status">
+        <% if (brochureUrl) { %>
+          <p><strong>Thank you.</strong> Your brochure is ready. <a class="b2b-link" href="<%= brochureUrl %>" download>Download the brochure (PDF)</a></p>
+        <% } else { %>
+          <p><strong>Thank you.</strong> We’ll email the brochure to you shortly.</p>
+        <% } %>
+      </div>
+    <% } else { %>
+      <% if (brochure === 'error') { %><div class="b2b-notice b2b-notice-error" role="alert"><p>Add your name, business name and a valid email, and tick the box, so we can send it.</p></div><% } %>
+      <form class="b2b-form b2b-form-3" action="/brochure" method="post">
+        <label>Your name <input name="name" required autocomplete="name"></label>
+        <label>Business name <input name="business" required autocomplete="organization"></label>
+        <label>Email address <input name="email" type="email" required autocomplete="email"></label>
+        <label class="b2b-check b2b-wide"><input type="checkbox" name="consent" value="yes" required> <span>I agree to Barrel &amp; Stone storing these details to send me the brochure and follow up. <a href="/privacy">Privacy notice</a></span></label>
+        <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+        <button class="b2b-btn" type="submit">Download brochure</button>
+      </form>
+    <% } %>
+  </section>
+
+  <section class="b2b-panel b2b-dark" id="contact">
+    <p class="b2b-eyebrow">Become a partner</p>
+    <h2 class="b2b-title">Let’s talk pizza.</h2>
+    <p>Whether you’re introducing pizza for the first time or improving your existing food offer, we’d love to hear from you.</p>
+    <div class="b2b-ctas"><button class="b2b-btn" type="button" data-book-call>Arrange a tasting</button> <span class="b2b-muted">No obligation.</span></div>
+
+    <dl class="b2b-grid b2b-team">
+      <% team.forEach(m => { const tel = m.phone ? m.phone.replace(/[^\d+]/g, '') : site.phoneHref; const mail = m.email || site.email; %>
+        <div>
+          <dt><%= m.name %></dt>
+          <dd>
+            <a href="tel:<%= tel %>">Call</a>
+            <% if (m.whatsapp) { %><a href="https://wa.me/<%= m.whatsapp.replace(/[^\d]/g, '') %>" rel="noopener">WhatsApp</a><% } %>
+            <a href="mailto:<%= mail %>">Email</a>
+          </dd>
+        </div>
+      <% }) %>
+    </dl>
+
+    <% if (sent) { %>
+      <div class="b2b-notice" role="status"><p><strong>Thank you.</strong> We’ve got your details and will be in touch within one working day.</p></div>
+    <% } else { %>
+      <% if (error) { %><div class="b2b-notice b2b-notice-error" role="alert"><p><%= error === 'consent' ? 'Tick the box so we can store your details and reply.' : 'Add your name, business name and a valid email so we can reply.' %></p></div><% } %>
+      <form class="b2b-form" action="/enquiry" method="post">
+        <input type="hidden" name="from" value="home">
+        <label>Your name <input name="name" required autocomplete="name"></label>
+        <label>Business name <input name="business" required autocomplete="organization"></label>
+        <label>Email <input name="email" type="email" required autocomplete="email"></label>
+        <label>Telephone <input name="phone" type="tel" autocomplete="tel"></label>
+        <label>Type of venue
+          <select name="venue_type">
+            <option value="">Choose one</option>
+            <option>Pub or bar</option><option>Hotel</option><option>Golf or leisure club</option>
+            <option>Restaurant</option><option>Foodservice or contract catering</option><option>National group</option><option>Other</option>
+          </select>
+        </label>
+        <label>Town or postcode <input name="town" autocomplete="address-level2"></label>
+        <label class="b2b-wide">Tell us about your business <span class="b2b-muted">(optional)</span> <textarea name="message" rows="4"></textarea></label>
+        <label class="b2b-check b2b-wide"><input type="checkbox" name="consent" value="yes" required> <span>I agree to Barrel &amp; Stone storing these details to respond to my enquiry. <a href="/privacy">Privacy notice</a></span></label>
+        <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+        <button class="b2b-btn" type="submit">Get in touch</button>
+      </form>
+    <% } %>
+  </section>
+
+  <section class="b2b-panel b2b-cream" id="partner-support">
+    <p class="b2b-eyebrow">Already a partner?</p>
+    <h2 class="b2b-title">We’re here to help.</h2>
+    <p>Access partner support, training resources and marketing materials.</p>
+    <div class="b2b-ctas"><a class="b2b-btn b2b-btn-ghost" href="/partners">Partner login</a></div>
+  </section>
+
+</div>
 
 <%- include('partials/footer') %>

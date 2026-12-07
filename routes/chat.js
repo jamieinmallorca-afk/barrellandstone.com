@@ -123,7 +123,7 @@ router.post('/book', async (req, res) => {
     }
     contact = await db.updateContact(contact.id, {
       name, pub_name: pub, town, kind: 'pub_owner', ...via,
-      summary: contact.summary || `Booked an intro call via Book a call: ${pub}, ${town}.`,
+      summary: contact.summary || `Booked a tasting call: ${pub}, ${town}.`,
     });
     let call;
     try {
@@ -141,7 +141,7 @@ router.post('/book', async (req, res) => {
     // Keep the exchange in the CRM transcript.
     const log = [
       ['assistant', 'What\u2019s your name?'], ['user', name],
-      ['assistant', 'What\u2019s the name of your pub?'], ['user', pub],
+      ['assistant', 'What\u2019s the name of your business?'], ['user', pub],
       ['assistant', 'Where is it?'], ['user', town],
       ['assistant', 'Pick a time for a 30-minute call.'], ['user', call.label],
       ['assistant', 'What\u2019s the best phone number or email to confirm?'], ['user', via.email || via.phone],

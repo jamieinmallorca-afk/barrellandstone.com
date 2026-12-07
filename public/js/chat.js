@@ -36,7 +36,7 @@
       '</header>' +
       '<div class="bas-log" aria-live="polite"></div>' +
       '<form class="bas-intro" hidden>' +
-        '<p>Hi, I’m Bas. I can help you find a Barrel &amp; Stone pub, answer menu questions, or set up a call if you run a pub, hotel or bar.</p>' +
+        '<p>Hi, I’m Bas. I can tell you about Barrel &amp; Stone’s pizza and Pizza Solution, and arrange a tasting for your business.</p>' +
         '<label for="bas-name">What’s your name?</label>' +
         '<input id="bas-name" name="name" autocomplete="given-name" maxlength="60" required>' +
         '<label class="bas-consent"><input type="checkbox" name="consent" required><span><span class="bas-consent-text"></span> <a href="/privacy" target="_blank">Privacy notice</a></span></label>' +
@@ -189,8 +189,8 @@
 
   // ---------- Book a call: name, pub, where, time, then phone or email ----------
   var STEPS = {
-    name:    { q: function () { return 'Let\u2019s get your call booked. Just four quick questions. What\u2019s your name?'; }, ph: 'Your name', ac: 'name' },
-    pub:     { q: function () { return (bk.returning ? 'Hi ' + first(bk.name) + ', let\u2019s get your call booked. ' : 'Thanks, ' + first(bk.name) + '. ') + 'What\u2019s the name of your pub?'; }, ph: 'e.g. The Red Lion', ac: 'organization' },
+    name:    { q: function () { return 'Let\u2019s arrange your tasting. It starts with a short call, and I just need four quick answers. What\u2019s your name?'; }, ph: 'Your name', ac: 'name' },
+    pub:     { q: function () { return (bk.returning ? 'Hi ' + first(bk.name) + ', let\u2019s arrange your tasting. ' : 'Thanks, ' + first(bk.name) + '. ') + 'What\u2019s the name of your business?'; }, ph: 'Pub, hotel, club or restaurant', ac: 'organization' },
     town:    { q: function () { return 'And where is ' + bk.pub + '? A town or postcode is fine.'; }, ph: 'e.g. Marlow or SL7 1AB', ac: 'address-level2' },
     contact: { q: function () { return 'Last thing: what\u2019s the best phone number or email to confirm ' + bk.slot.label + '?'; }, ph: 'Phone or email', ac: 'email' },
   };
@@ -228,7 +228,7 @@
     bookInput.hidden = true;
     book.querySelector('.bas-book-consent').hidden = true;
     book.querySelector('.bas-send').hidden = true;
-    add('assistant', 'Great. Pick a time for a 30-minute call with our team (UK time):');
+    add('assistant', 'Great. Pick a time for a 30-minute call with our team to plan your tasting (UK time):');
     typing(true);
     api('slots').then(function (j) {
       typing(false);

@@ -97,6 +97,17 @@ Old WordPress URLs (`/contact/`, `/my-account/`, `/our-story/`, `/menu/`) 301-re
 - **Pubs:** `data/venues.json` (name, town, address, postcode, lat/lng, hours, delivery platforms)
 - **Contact details and social links:** `data/site.json`
 
+## Homepage (revised Dec 2026)
+
+The homepage is the client's revised B2B concept: artisan pizza and the complete Pizza Solution for UK hospitality. Sections link from the nav as `/#pizzas`, `/#solution`, `/#why-partner`, `/#partners`, `/#story` and `/#contact`. The previous consumer homepage is kept at `/admin/v1` (CRM login).
+
+Still to be supplied (see `data/site.json` → `_todo`):
+- Photos: `public/img/b2b-hero`, `b2b-range`, `b2b-testimonial`, `b2b-menu`, `b2b-story` (jpg/png/webp)
+- Customer logos: any files in `public/img/logos/` appear automatically in "Good company to keep"
+- Brochure: `public/brochure.pdf` (once present, the brochure form offers it as a download)
+- Stephen and Shakira's phone, WhatsApp and email (`data/site.json` → `team`); until then their cards use the main office number and email
+- Video links (`data/site.json` → `videos`)
+
 ## Photos
 
 Drop images into `public/img/` with these names (jpg, png or webp). Each one replaces its placeholder automatically.

@@ -143,7 +143,7 @@
 
     <section class="card small">
       <h2 class="admin-h2">Consent</h2>
-      <p>Given <%= fmtDate(lead.consent_at) %> via <%= { chat: 'chat', book_a_call: 'Book a call', enquiry_form: 'enquiry form' }[lead.source] || 'enquiry form' %>.</p>
+      <p>Given <%= fmtDate(lead.consent_at) %> via <%= { chat: 'chat', book_a_call: 'Book a call', enquiry_form: 'enquiry form', brochure: 'brochure form' }[lead.source] || 'enquiry form' %>.</p>
       <p class="muted">"<%= lead.consent_text %>"</p>
       <p>Created <%= fmtDate(lead.created_at) %>. Last active <%= fmtDate(lead.last_seen_at) %>.</p>
     </section>

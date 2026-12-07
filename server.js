@@ -35,6 +35,7 @@ app.use('/fonts/anton', express.static(path.join(__dirname, 'node_modules', '@fo
 app.use('/fonts/archivo', express.static(path.join(__dirname, 'node_modules', '@fontsource-variable', 'archivo', 'files'), { maxAge: '365d' }));
 app.use('/fonts/bricolage', express.static(path.join(__dirname, 'node_modules', '@fontsource-variable', 'bricolage-grotesque', 'files'), { maxAge: '365d' }));
 app.use('/fonts/young-serif', express.static(path.join(__dirname, 'node_modules', '@fontsource', 'young-serif', 'files'), { maxAge: '365d' }));
+app.use('/fonts/newsreader', express.static(path.join(__dirname, 'node_modules', '@fontsource-variable', 'newsreader', 'files'), { maxAge: '365d' }));
 app.use('/vendor/leaflet', express.static(path.join(__dirname, 'node_modules', 'leaflet', 'dist'), { maxAge: '30d' }));
 
 // Image slots: drop a file named <slot>.jpg|jpeg|png|webp into public/img
@@ -63,15 +64,47 @@ app.use('/admin', adminRouter);
 
 const tagLabels = { V: 'Vegetarian', VG: 'Vegan', N: 'Contains nuts', GF: 'Gluten-free base available' };
 
+// Customer logos: drop files into public/img/logos (name the file after the customer).
+function customerLogos() {
+  const dir = path.join(__dirname, 'public', 'img', 'logos');
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter((f) => /\.(svg|png|webp|jpe?g)$/i.test(f)).sort()
+    .map((f) => ({ src: `/img/logos/${f}`, alt: f.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ') }));
+}
+const brochureUrl = () => (fs.existsSync(path.join(__dirname, 'public', 'brochure.pdf')) ? '/brochure.pdf' : null);
+
 app.get('/', (req, res) => {
-  const signature = menu.pizzas.filter((p) => p.signature);
   res.render('index', {
-    title: 'Stone-baked pizza at your local pub | Barrel & Stone',
-    description: 'Thin, crispy stone-baked pizza made fresh behind the bar at pubs across the UK. Find your nearest Barrel & Stone or bring it to your pub.',
-    signature,
-    tagLabels,
-    venues: venues.slice(0, 3),
+    title: 'Artisan pizza for UK hospitality | Barrel & Stone',
+    description: 'Exceptional pizza, simple preparation, better business. Barrel & Stone gives pubs, hotels, golf clubs and restaurants everything they need for a successful pizza offer.',
+    logos: customerLogos(),
+    sent: req.query.sent === '1',
+    error: req.query.error || null,
+    brochure: req.query.brochure || null,
+    brochureUrl: brochureUrl(),
   });
+});
+
+app.post('/brochure', async (req, res) => {
+  const clean = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const name = clean(req.body.name, 60);
+  const business = clean(req.body.business, 80);
+  const email = clean(req.body.email, 120);
+  if (req.body.website) return res.redirect(303, '/?brochure=sent#brochure');
+  if (!name || !business || !/^\S+@\S+\.\S+$/.test(email) || req.body.consent !== 'yes') return res.redirect(303, '/?brochure=error#brochure');
+  if (db.enabled) {
+    try {
+      const c = await db.createContact({
+        name, source: 'brochure', kind: 'pub_owner', email, pubName: business,
+        notes: 'Requested the brochure.',
+        consentText: 'Brochure form: I agree to Barrel & Stone storing these details to send me the brochure and follow up.',
+      });
+      await db.addReminder(c.id, new Date(), brochureUrl() ? `Follow up brochure download: ${business}` : `Email the brochure to ${email} (${business})`);
+    } catch (e) {
+      console.error('[brochure] CRM save failed', e.message);
+    }
+  }
+  res.redirect(303, '/?brochure=sent#brochure');
 });
 
 app.get('/menu', (req, res) => {
@@ -110,21 +143,24 @@ app.get('/for-pubs', (req, res) => {
 });
 
 app.post('/enquiry', async (req, res) => {
-  const { name = '', pub = '', email = '', phone = '', town = '', message = '', website = '', consent = '' } = req.body;
-  if (website) return res.redirect(303, '/for-pubs?sent=1#talk'); // honeypot
+  const { name = '', email = '', phone = '', town = '', message = '', website = '', consent = '', venue_type = '' } = req.body;
+  const pub = String(req.body.pub || req.body.business || '');
+  const back = req.body.from === 'home' ? (q) => `/?${q}#contact` : (q) => `/for-pubs?${q}#talk`;
+  if (website) return res.redirect(303, back('sent=1')); // honeypot
   if (!name.trim() || !pub.trim() || !/^\S+@\S+\.\S+$/.test(email.trim())) {
-    return res.redirect(303, '/for-pubs?error=missing#talk');
+    return res.redirect(303, back('error=missing'));
   }
-  if (consent !== 'yes') return res.redirect(303, '/for-pubs?error=consent#talk');
+  if (consent !== 'yes') return res.redirect(303, back('error=consent'));
   const enquiry = { name, pub, email, phone, town, message, at: new Date().toISOString() };
   console.log('[enquiry]', JSON.stringify({ pub, town, at: enquiry.at }));
   if (db.enabled) {
     try {
-      await db.createContact({
+      const c = await db.createContact({
         name: name.trim().slice(0, 60), source: 'enquiry_form', kind: 'pub_owner',
         email: email.trim(), phone: phone.trim(), pubName: pub.trim(), town: town.trim(), notes: message.trim().slice(0, 2000),
-        consentText: 'Enquiry form: I agree to Barrel & Stone storing these details to respond to my enquiry and arrange a call.',
+        consentText: 'Enquiry form: I agree to Barrel & Stone storing these details to respond to my enquiry.',
       });
+      if (venue_type) await db.updateContact(c.id, { qualification: { venue_type: String(venue_type).slice(0, 60) } });
     } catch (e) {
       console.error('[enquiry] CRM save failed', e.message);
     }
@@ -139,7 +175,7 @@ app.post('/enquiry', async (req, res) => {
           from: process.env.ENQUIRY_FROM || 'Barrel & Stone <onboarding@resend.dev>',
           to: process.env.ENQUIRY_TO.split(','),
           reply_to: email,
-          subject: `New pub enquiry: ${pub} (${town || 'no town given'})`,
+          subject: `New partner enquiry: ${pub}${venue_type ? ' (' + venue_type + ')' : ''}`,
           text: Object.entries(enquiry).map(([k, v]) => `${k}: ${v}`).join('\n'),
         }),
       });
@@ -148,7 +184,7 @@ app.post('/enquiry', async (req, res) => {
       console.error('[enquiry] email error', e.message);
     }
   }
-  res.redirect(303, '/for-pubs?sent=1#talk');
+  res.redirect(303, back('sent=1'));
 });
 
 app.get('/privacy', (req, res) => {

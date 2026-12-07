@@ -2,18 +2,19 @@
   <div class="wrap header-inner">
     <a class="brand" href="/" aria-label="Barrel & Stone home">
       <% const logo = findImage('logo-ink'); if (logo) { %>
-        <img class="logo" src="<%= logo %>" alt="Barrel & Stone" width="58" height="58">
+        <img class="logo" src="<%= logo %>" alt="" width="58" height="58"><span class="brand-text">Barrel &amp; Stone <span>Estd <%= site.established || 2015 %></span></span>
       <% } else { %>
         <span class="wordmark">Barrel <span class="amp">&amp;</span> Stone</span>
       <% } %>
     </a>
     <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav id="site-nav" class="site-nav" aria-label="Main">
-      <a href="/menu" <%- path === '/menu' ? 'aria-current="page"' : '' %>>Our pizzas</a>
-      <a href="/find" <%- path === '/find' ? 'aria-current="page"' : '' %>>Find a pub</a>
-      <a href="/why-barrel-and-stone" <%- path === '/why-barrel-and-stone' ? 'aria-current="page"' : '' %>>Why Barrel &amp; Stone</a>
-      <a href="/for-pubs" <%- path === '/for-pubs' ? 'aria-current="page"' : '' %>>Own a pub?</a>
-      <a class="btn btn-tomato btn-sm" href="/find">Find your local</a>
+      <a href="/#pizzas">Our pizzas</a>
+      <a href="/#solution">Pizza Solution</a>
+      <a href="/#why-partner">Why partner</a>
+      <a href="/#partners">Our partners</a>
+      <a href="/#story">Our story</a>
+      <a class="btn btn-tomato btn-sm" href="/#contact">Become a partner</a>
     </nav>
   </div>
 </header>

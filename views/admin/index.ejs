@@ -35,7 +35,7 @@
             <td class="small"><% if (l.next_step) { const overdue = l.next_step_due && l.next_step_due < todayUk; %><%= l.next_step %><% if (l.next_step_due) { %><br><span class="<%= overdue ? 'late' : 'muted' %>"><%= overdue ? 'Overdue, ' : 'Due ' %><%= dayLabel(l.next_step_due) %></span><% } %><% } else { %><span class="muted">None set</span><% } %></td>
             <td><span class="pill pill-<%= l.stage %>"><%= stageLabels[l.stage] %></span><% if (l.next_call) { %><br><span class="small"><%= callLabel(l.next_call) %></span><% } %></td>
             <td><% if (l.score) { %><span class="score score-<%= l.score %>"><%= l.score.replace('_', ' ') %></span><% } else { %>—<% } %></td>
-            <td class="small"><%= fmtDate(l.last_seen_at) %><br><span class="muted"><%= l.message_count %> messages, <%= { chat: 'Chat', book_a_call: 'Book a call', enquiry_form: 'Form' }[l.source] || 'Form' %></span></td>
+            <td class="small"><%= fmtDate(l.last_seen_at) %><br><span class="muted"><%= l.message_count %> messages, <%= { chat: 'Chat', book_a_call: 'Book a call', enquiry_form: 'Form', brochure: 'Brochure' }[l.source] || 'Form' %></span></td>
           </tr>
         <% }) %>
       </tbody>
