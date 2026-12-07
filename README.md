@@ -16,7 +16,7 @@ npm run dev      # http://localhost:3000
 3. Add a **Postgres** service to the same Railway project (New → Database → PostgreSQL).
 4. On the website service → Variables, add the variables in `.env.example`. The essentials:
    - `DATABASE_URL`: set it to `${{Postgres.DATABASE_URL}}` (Railway's reference to the Postgres service)
-   - `ANTHROPIC_API_KEY`: from console.anthropic.com. Without it, the Bas widget stays hidden.
+   - `OPENAI_API_KEY`: from platform.openai.com (model set with `CHAT_MODEL`, default `gpt-6.2-sol`). Without it, B&S can still book calls but can't answer questions.
    - `ADMIN_PASSWORD` and `SESSION_SECRET`: for the CRM at `/admin`
    - `SITE_URL`: the public URL, used for canonical tags, the sitemap and CRM links in calendar invites
 5. Optional: `RESEND_API_KEY`, `ENQUIRY_TO`, `ENQUIRY_FROM` email form enquiries through Resend.

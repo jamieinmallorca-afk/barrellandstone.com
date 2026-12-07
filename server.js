@@ -288,6 +288,6 @@ db.migrate()
   .then(() => console.log(db.enabled ? 'CRM database ready' : 'CRM disabled: set DATABASE_URL'))
   .catch((e) => console.error('[db] migration failed', e))
   .finally(() => {
-    if (!chat.enabled) console.log('B&S chat disabled: set ANTHROPIC_API_KEY');
+    if (!chat.enabled) console.log('B&S chat disabled: set OPENAI_API_KEY');
     app.listen(PORT, () => console.log(`Barrel & Stone running on :${PORT}`));
   });
