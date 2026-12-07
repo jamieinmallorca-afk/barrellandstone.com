@@ -590,3 +590,11 @@ h1, h2 { font-family: var(--serif); font-weight: 400; text-transform: none; lett
 .b2b-notice-error { border-left-color: #b3261e; }
 .b2b-notice p { margin: 0; }
 @media (max-width: 760px) { .b2b-form, .b2b-form-3 { grid-template-columns: 1fr; } }
+
+/* All-light homepage, wide video still, inline player */
+.b2b-photo-wide, .b2b .b2b-photo-wide.placeholder { aspect-ratio: 16 / 9; }
+.b2b-video { align-self: center; }
+.b2b-play { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 76px; height: 76px; border: 0; cursor: pointer; background: var(--tomato); color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.b2b-play:hover { background: var(--tomato-dark); }
+.b2b-video-frame { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; background: #000; }
+.b2b-split-media .b2b-photo:not(.b2b-photo-wide):not(.b2b-photo-tall), .b2b-split-media .placeholder:not(.b2b-photo-wide):not(.b2b-photo-tall) { aspect-ratio: 5 / 4; }

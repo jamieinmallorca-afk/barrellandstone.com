@@ -31,3 +31,26 @@
   [q, p, m].forEach(function (el) { el.addEventListener('input', calc); });
   calc();
 })();
+
+// Inline video players: swap the still for the video when play is pressed.
+(function () {
+  document.querySelectorAll('[data-video-src]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var box = btn.parentNode;
+      var kind = btn.getAttribute('data-video-kind');
+      var src = btn.getAttribute('data-video-src');
+      var el;
+      if (kind === 'video') {
+        el = document.createElement('video');
+        el.src = src; el.controls = true; el.autoplay = true; el.playsInline = true;
+      } else {
+        el = document.createElement('iframe');
+        el.src = src; el.title = 'Partner video';
+        el.allow = 'autoplay; fullscreen; picture-in-picture'; el.allowFullscreen = true;
+      }
+      el.className = 'b2b-video-frame';
+      box.innerHTML = '';
+      box.appendChild(el);
+    });
+  });
+})();

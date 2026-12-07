@@ -1,4 +1,4 @@
-// "Bas" chat widget. Loads on every page; hidden if chat is offline.
+// "B&S" chat widget. Loads on every page; hidden if chat is offline.
 (function () {
   var state = { open: false, started: false, busy: false, loaded: false, consentText: '' };
   var root, panel, log, form, input, intro, launcher, book, bookInput;
@@ -18,7 +18,7 @@
     var s = esc(text);
     s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/(https?:\/\/[^\s<]+[^\s<.,!?)])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
-    s = s.replace(/(^|[\s(])(\/(?:find|menu|for-pubs|why-barrel-and-stone|privacy)(?:[#?][^\s<]*)?)(?=[\s.,!?)]|$)/g, '$1<a href="$2">$2</a>');
+    s = s.replace(/(^|[\s(])(\/(?:find|menu|pizza-solution|why-barrel-and-stone|privacy)(?:[#?][^\s<]*)?)(?=[\s.,!?)]|$)/g, '$1<a href="$2">$2</a>');
     s = s.replace(/(\d{5} ?\d{3} ?\d{3})/g, function (m) { return '<a href="tel:+44' + m.replace(/\s/g, '').slice(1) + '">' + m + '</a>'; });
     return s.replace(/\n/g, '<br>');
   }
@@ -26,17 +26,17 @@
   function build() {
     root = el('div', { class: 'bas', 'data-open': 'false' });
     launcher = el('button', { class: 'bas-launch', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'bas-panel' },
-      '<img src="/img/logo.png" alt="" width="30" height="30"><span>Chat with Bas</span>');
-    panel = el('section', { class: 'bas-panel', id: 'bas-panel', role: 'dialog', 'aria-label': 'Chat with Bas, the Barrel & Stone assistant', hidden: '' });
+      '<img src="/img/logo.png" alt="" width="30" height="30"><span>Chat with B&amp;S</span>');
+    panel = el('section', { class: 'bas-panel', id: 'bas-panel', role: 'dialog', 'aria-label': 'Chat with B&S, the Barrel & Stone assistant', hidden: '' });
     panel.innerHTML =
       '<header class="bas-head">' +
         '<img src="/img/logo-ink.png" alt="" width="36" height="36">' +
-        '<div><strong>Bas</strong><span>Barrel &amp; Stone assistant</span></div>' +
+        '<div><strong>B&amp;S</strong><span>Barrel &amp; Stone assistant</span></div>' +
         '<button class="bas-close" type="button" aria-label="Close chat">&times;</button>' +
       '</header>' +
       '<div class="bas-log" aria-live="polite"></div>' +
       '<form class="bas-intro" hidden>' +
-        '<p>Hi, I’m Bas. I can tell you about Barrel &amp; Stone’s pizza and Pizza Solution, and arrange a tasting for your business.</p>' +
+        '<p>Hi, I’m B&amp;S. I can tell you about Barrel &amp; Stone’s pizza and Pizza Solution, and arrange a tasting for your business.</p>' +
         '<label for="bas-name">What’s your name?</label>' +
         '<input id="bas-name" name="name" autocomplete="given-name" maxlength="60" required>' +
         '<label class="bas-consent"><input type="checkbox" name="consent" required><span><span class="bas-consent-text"></span> <a href="/privacy" target="_blank">Privacy notice</a></span></label>' +
@@ -51,11 +51,11 @@
         '<div class="bas-book-row"><button class="bas-send" type="submit">Next</button><button class="bas-cancel" type="button">Cancel</button></div>' +
       '</form>' +
       '<form class="bas-form" hidden>' +
-        '<label class="visually-hidden" for="bas-input">Message Bas</label>' +
+        '<label class="visually-hidden" for="bas-input">Message B&amp;S</label>' +
         '<textarea id="bas-input" rows="1" maxlength="1500" placeholder="Type a message"></textarea>' +
         '<button class="bas-send" type="submit" aria-label="Send">Send</button>' +
       '</form>' +
-      '<footer class="bas-foot">Bas is an AI assistant and can make mistakes. <a href="/privacy">Privacy</a> <button type="button" class="bas-forget">Forget me</button></footer>';
+      '<footer class="bas-foot">B&amp;S is an AI assistant and can make mistakes. <a href="/privacy">Privacy</a> <button type="button" class="bas-forget">Forget me</button></footer>';
     root.appendChild(panel);
     root.appendChild(launcher);
     document.body.appendChild(root);
@@ -130,7 +130,7 @@
   function scroll() { log.scrollTop = log.scrollHeight; }
   function typing(on) {
     var t = log.querySelector('.bas-typing');
-    if (on && !t) { log.appendChild(el('div', { class: 'bas-msg bas-assistant bas-typing', 'aria-label': 'Bas is typing' }, '<span></span><span></span><span></span>')); scroll(); }
+    if (on && !t) { log.appendChild(el('div', { class: 'bas-msg bas-assistant bas-typing', 'aria-label': 'B&S is typing' }, '<span></span><span></span><span></span>')); scroll(); }
     if (!on && t) t.remove();
   }
 

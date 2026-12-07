@@ -65,15 +65,15 @@
     if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
     history.replaceState(null, '', url);
     if (!q) {
-      show(Object.keys(byId).map(function (id) { return { id: id }; }), Object.keys(byId).length + ' pubs serving Barrel & Stone', false);
+      show(Object.keys(byId).map(function (id) { return { id: id }; }), Object.keys(byId).length + ' venues serving Barrel & Stone', false);
       return;
     }
     count.textContent = 'Searching…';
     fetch('/api/find?q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (j) {
       if (mine !== seq) return;
-      var n = j.results.length, word = n === 1 ? 'pub' : 'pubs';
+      var n = j.results.length, word = n === 1 ? 'venue' : 'venues';
       if (j.mode === 'match') show(j.results, n + ' ' + word + ' matching “' + q + '”' + (j.place ? ', nearest first' : ''), false);
-      else if (j.mode === 'nearest') show(j.results, 'No Barrel & Stone pub in ' + j.place + ' yet. Here are the nearest.', false);
+      else if (j.mode === 'nearest') show(j.results, 'No Barrel & Stone venue in ' + j.place + ' yet. Here are the nearest.', false);
       else show([], '', true);
     }).catch(function () {
       if (mine === seq) count.textContent = 'Search isn’t working right now. Try again in a moment.';
@@ -101,7 +101,7 @@
           var li = byId[id];
           return { id: id, miles: miles(lat, lng, +li.dataset.lat, +li.dataset.lng) };
         }).sort(function (a, b) { return a.miles - b.miles; });
-        show(res, 'Pubs nearest to you', false);
+        show(res, 'Venues nearest to you', false);
         locate.textContent = 'Use my location';
       }, function () {
         locate.textContent = 'Use my location';

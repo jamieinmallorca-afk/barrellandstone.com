@@ -15,7 +15,7 @@ const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "mainEntit
 <section class="hero hero-pubs">
       <div class="hero-text">
         <h1 class="hero-title">A pizza menu your whole team can make.</h1>
-        <p class="lede">Barrel &amp; Stone was started by a pub owner tired of chasing chefs and losing food hours. We give you everything you need to serve proper stone-baked pizza from open to close.</p>
+        <p class="lede">Barrel &amp; Stone was started by ex-operators tired of chasing chefs and losing food hours. We give you everything you need to serve proper stone-baked pizza from open to close.</p>
         <div class="cta-row">
           <a class="btn btn-tomato" href="#talk" data-book-call>Book a call</a>
           <a class="btn btn-outline" href="tel:<%= site.phoneHref %>">Call <%= site.phone %></a>
@@ -35,7 +35,7 @@ const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "mainEntit
       <div><h3>Training</h3><p>On-site training for your team, so anyone on shift can make the menu to the same standard.</p></div>
       <div><h3>Menus and branding</h3><p>Printed menus, table talkers, signage and allergen guides, all ready to go.</p></div>
       <div><h3>Delivery set-up</h3><p>Your listings on Deliveroo and Just Eat, with menus and photography done for you.</p></div>
-      <div><h3>A listing on this site</h3><p>Your pub on our store finder, so people searching for Barrel &amp; Stone find you.</p></div>
+      <div><h3>A listing on this site</h3><p>Your venue on our venue finder, so people searching for Barrel &amp; Stone find you.</p></div>
     </div>
   </div>
 </section>
@@ -47,7 +47,7 @@ const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "mainEntit
   <div class="split-text">
     <h2>How it works</h2>
     <ol class="steps">
-      <li><h3>We talk</h3><p>A call about your pub, your kitchen and your trade. We'll be straight about whether it's a fit.</p></li>
+      <li><h3>We talk</h3><p>A call about your venue, your kitchen and your trade. We'll be straight about whether it's a fit.</p></li>
       <li><h3>We set you up</h3><p>Oven installed, stock delivered, team trained, menus printed and delivery listings live.</p></li>
       <li><h3>You start selling</h3><p>Pizza from open to close, and a partner area for orders and support whenever you need it.</p></li>
     </ol>
@@ -72,25 +72,9 @@ const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "mainEntit
   </div>
 </section>
 
-<section class="section">
-  <div class="wrap">
-    <h2>From our partners</h2>
-    <div class="quotes">
-      <figure class="quote">
-        <blockquote>We used to stop serving food at eight. Now the bar team bakes pizza until last orders and the late trade pays for itself.</blockquote>
-        <figcaption>Example quote, licensee <span class="muted">(to be replaced with a real partner)</span></figcaption>
-      </figure>
-      <figure class="quote">
-        <blockquote>Our delivery orders were zero. Barrel &amp; Stone set up the listings and it's now a proper part of the week.</blockquote>
-        <figcaption>Example quote, pub manager <span class="muted">(to be replaced with a real partner)</span></figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
 <section class="section section-alt" id="faq">
   <div class="wrap faq-wrap">
-    <h2>Questions pub owners ask</h2>
+    <h2>Questions operators ask</h2>
     <div class="faq">
       <% faqs.forEach(([q, a]) => { %>
         <details><summary><%= q %></summary><p><%= a %></p></details>
@@ -102,9 +86,9 @@ const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "mainEntit
 <section class="section" id="talk">
   <div class="wrap talk-layout">
     <div>
-      <h2>Talk to us about your pub</h2>
-      <p class="measure">Tell us a little about your pub and we'll call you back, usually within one working day. Prefer to talk now? Call <a href="tel:<%= site.phoneHref %>"><%= site.phone %></a> or email <a href="mailto:<%= site.email %>"><%= site.email %></a>.</p>
-      <%- include('partials/img', { slot: 'pub', alt: 'A traditional British pub', label: 'Pub interior or exterior' }) %>
+      <h2>Talk to us about your venue</h2>
+      <p class="measure">Tell us a little about your venue and we'll call you back, usually within one working day. Prefer to talk now? Call <a href="tel:<%= site.phoneHref %>"><%= site.phone %></a> or email <a href="mailto:<%= site.email %>"><%= site.email %></a>.</p>
+      <%- include('partials/img', { slot: 'pub', alt: 'A Barrel & Stone partner venue', label: 'Venue interior or exterior' }) %>
     </div>
     <div>
       <% if (sent) { %>
@@ -114,11 +98,11 @@ const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "mainEntit
         </div>
       <% } else { %>
         <% if (error) { %>
-          <div class="notice notice-error" role="alert"><p><%= error === 'consent' ? 'Tick the box to agree to us storing your details, so we can reply.' : "Add your name, your pub's name and a valid email address so we can reply." %></p></div>
+          <div class="notice notice-error" role="alert"><p><%= error === 'consent' ? 'Tick the box to agree to us storing your details, so we can reply.' : "Add your name, your venue's name and a valid email address so we can reply." %></p></div>
         <% } %>
         <form class="enquiry" action="/enquiry" method="post">
           <label>Your name <input name="name" required autocomplete="name"></label>
-          <label>Pub name <input name="pub" required autocomplete="organization"></label>
+          <label>Venue name <input name="pub" required autocomplete="organization"></label>
           <label>Town <input name="town" autocomplete="address-level2"></label>
           <label>Email <input name="email" type="email" required autocomplete="email"></label>
           <label><span>Phone <span class="muted">(optional)</span></span> <input name="phone" type="tel" autocomplete="tel"></label>

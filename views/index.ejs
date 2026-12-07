@@ -18,7 +18,7 @@ const team = site.team || [];
 
 <div class="b2b">
 
-  <section class="b2b-panel b2b-dark b2b-split" id="top">
+  <section class="b2b-panel b2b-cream b2b-split" id="top">
     <div class="b2b-split-text">
       <p class="b2b-eyebrow">Artisan pizza for UK hospitality</p>
       <h1 class="b2b-title">Great pizza.<br><em>Made simple.</em></h1>
@@ -37,7 +37,7 @@ const team = site.team || [];
   <section class="b2b-panel b2b-cream" id="trusted">
     <p class="b2b-eyebrow">Trusted across UK hospitality</p>
     <h2 class="b2b-title">Good company to keep.</h2>
-    <p>From independent pubs and boutique hotels to some of the UK’s leading hospitality groups.</p>
+    <p>From independent venues and boutique hotels to some of the UK’s leading hospitality groups.</p>
     <dl class="b2b-grid">
       <div><dt>10+ years</dt><dd>Hospitality experience</dd></div>
       <div><dt>Nationwide</dt><dd>Reliable distribution</dd></div>
@@ -68,7 +68,7 @@ const team = site.team || [];
     </dl>
   </section>
 
-  <section class="b2b-panel b2b-dark" id="process">
+  <section class="b2b-panel b2b-cream" id="process">
     <p class="b2b-eyebrow">Exceptional pizza without the complexity</p>
     <h2 class="b2b-title">From oven to plate.</h2>
     <p>Staffing shortages, limited kitchen space and rising operating costs shouldn’t stop you serving exceptional food.</p>
@@ -78,7 +78,7 @@ const team = site.team || [];
       <div><dt>03 Serve</dt><dd>Exceptional pizza, every time.</dd></div>
       <div>
         <dt>Preparation video</dt>
-        <% if (site.videos && site.videos.preparation) { %>
+        <% if (prepVideo) { %>
           <dd><a class="b2b-link" href="<%= site.videos.preparation %>" target="_blank" rel="noopener">Watch a real kitchen demonstration</a></dd>
         <% } else { %>
           <dd>Real kitchen demonstration coming soon.</dd>
@@ -91,7 +91,7 @@ const team = site.team || [];
     <p class="b2b-eyebrow">The complete Pizza Solution</p>
     <h2 class="b2b-title">More than pizza.<br><em>Everything you need to succeed.</em></h2>
     <p>We work with you to build a successful, sustainable pizza offer, providing the equipment, expertise and support to make it happen.</p>
-    <div class="b2b-ctas"><a class="b2b-link" href="/for-pubs">Explore the complete Pizza Solution</a></div>
+    <div class="b2b-ctas"><a class="b2b-link" href="/pizza-solution">Explore the complete Pizza Solution</a></div>
     <dl class="b2b-grid">
       <div><dt>Equipment</dt><dd>The right equipment for your kitchen and operation.</dd></div>
       <div><dt>Training</dt><dd>Practical training to get your team serving with confidence.</dd></div>
@@ -102,7 +102,7 @@ const team = site.team || [];
     </dl>
   </section>
 
-  <section class="b2b-panel b2b-dark" id="why-partner">
+  <section class="b2b-panel b2b-cream" id="why-partner">
     <p class="b2b-eyebrow">Good food. Good business.</p>
     <h2 class="b2b-title">Exceptional pizza. Better business.</h2>
     <p>Great pizza should be as rewarding for your business as it is for your customers.</p>
@@ -117,20 +117,24 @@ const team = site.team || [];
     </dl>
   </section>
 
-  <section class="b2b-panel b2b-dark b2b-split" id="partners">
+  <section class="b2b-panel b2b-cream b2b-split" id="partners">
     <div class="b2b-split-text">
       <p class="b2b-eyebrow">Real people. Real businesses.</p>
       <h2 class="b2b-title">Don’t just take our word for it.</h2>
       <p>Hear from hospitality operators who work with us and discover the difference Barrel &amp; Stone makes to their businesses.</p>
     </div>
     <div class="b2b-split-media b2b-video">
-      <%- include('partials/img', { slot: 'b2b-testimonial', alt: 'A Barrel & Stone partner venue, busy with customers', label: 'Partner video still', klass: 'b2b-photo' }) %>
-      <% if (site.videos && site.videos.testimonial) { %>
-        <a class="b2b-play" href="<%= site.videos.testimonial %>" target="_blank" rel="noopener" aria-label="Play partner video"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></a>
+      <%- include('partials/img', { slot: 'b2b-testimonial', alt: 'A Barrel & Stone partner talking about working with us', label: 'Partner video still', klass: 'b2b-photo b2b-photo-wide' }) %>
+      <% if (testimonialVideo) { %>
+        <% if (testimonialVideo.kind === 'link') { %>
+          <a class="b2b-play" href="<%= testimonialVideo.src %>" target="_blank" rel="noopener" aria-label="Play partner video"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></a>
+        <% } else { %>
+          <button class="b2b-play" type="button" aria-label="Play partner video" data-video-kind="<%= testimonialVideo.kind %>" data-video-src="<%= testimonialVideo.src %>"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+        <% } %>
       <% } %>
     </div>
     <dl class="b2b-grid b2b-span">
-      <div><dt>Customer video</dt><dd><%= site.videos && site.videos.testimonial ? 'Watch a partner tell their story.' : 'Partner testimonial coming soon.' %></dd></div>
+      <div><dt>Customer video</dt><dd><%= testimonialVideo ? 'Watch a partner tell their story.' : 'Partner testimonial coming soon.' %></dd></div>
       <div><dt>Customer results</dt><dd>Partner quotes and a commercial case study coming soon.</dd></div>
     </dl>
   </section>
@@ -155,7 +159,7 @@ const team = site.team || [];
       <p>From casual dining and sharing occasions to room service and events, we’ll help you create the right pizza offer.</p>
     </div>
     <div class="b2b-split-media">
-      <%- include('partials/img', { slot: 'b2b-menu', alt: 'Pizza being shared in a busy pub', label: 'Menu inspiration photo', klass: 'b2b-photo' }) %>
+      <%- include('partials/img', { slot: 'b2b-menu', alt: 'Pizza being shared in a busy venue', label: 'Menu inspiration photo', klass: 'b2b-photo' }) %>
     </div>
     <dl class="b2b-grid b2b-span">
       <div><dt>Sharing &amp; social occasions</dt><dd>Pizza and drinks, match days and quiz nights.</dd></div>
@@ -224,7 +228,7 @@ const team = site.team || [];
     <% } %>
   </section>
 
-  <section class="b2b-panel b2b-dark" id="contact">
+  <section class="b2b-panel b2b-cream" id="contact">
     <p class="b2b-eyebrow">Become a partner</p>
     <h2 class="b2b-title">Let’s talk pizza.</h2>
     <p>Whether you’re introducing pizza for the first time or improving your existing food offer, we’d love to hear from you.</p>

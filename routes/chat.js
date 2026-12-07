@@ -78,7 +78,7 @@ router.post('/message', async (req, res) => {
     res.json(await chat.reply(contact, text, page));
   } catch (e) {
     console.error('[chat message]', e);
-    res.status(500).json({ error: 'Bas couldn’t reply just now. Try again, or call 01628 327 800.' });
+    res.status(500).json({ error: 'B&S couldn’t reply just now. Try again, or call 01628 327 800.' });
   }
 });
 

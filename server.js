@@ -71,17 +71,29 @@ function customerLogos() {
   return fs.readdirSync(dir).filter((f) => /\.(svg|png|webp|jpe?g)$/i.test(f)).sort()
     .map((f) => ({ src: `/img/logos/${f}`, alt: f.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ') }));
 }
+// Video links: YouTube, Vimeo or a direct .mp4 (e.g. /video/partner.mp4 or a CDN URL).
+function videoEmbed(url) {
+  if (!url) return null;
+  let m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+  if (m) return { kind: 'iframe', src: `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0` };
+  m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (m) return { kind: 'iframe', src: `https://player.vimeo.com/video/${m[1]}?autoplay=1` };
+  if (/\.(mp4|webm)(\?|$)/i.test(url)) return { kind: 'video', src: url };
+  return { kind: 'link', src: url };
+}
 const brochureUrl = () => (fs.existsSync(path.join(__dirname, 'public', 'brochure.pdf')) ? '/brochure.pdf' : null);
 
 app.get('/', (req, res) => {
   res.render('index', {
     title: 'Artisan pizza for UK hospitality | Barrel & Stone',
-    description: 'Exceptional pizza, simple preparation, better business. Barrel & Stone gives pubs, hotels, golf clubs and restaurants everything they need for a successful pizza offer.',
+    description: 'Exceptional pizza, simple preparation, better business. Barrel & Stone gives hospitality venues everything they need for a successful pizza offer.',
     logos: customerLogos(),
     sent: req.query.sent === '1',
     error: req.query.error || null,
     brochure: req.query.brochure || null,
     brochureUrl: brochureUrl(),
+    testimonialVideo: videoEmbed(site.videos && site.videos.testimonial),
+    prepVideo: videoEmbed(site.videos && site.videos.preparation),
   });
 });
 
@@ -126,17 +138,17 @@ app.get('/find', async (req, res) => {
   const search = await findPubs(venues, q);
   res.render('find', {
     search,
-    title: 'Find a Barrel & Stone pub near you',
-    description: 'Every pub serving Barrel & Stone pizza, with addresses, opening times, directions and delivery links.',
+    title: 'Find a Barrel & Stone venue near you',
+    description: 'Every venue serving Barrel & Stone pizza, with addresses, opening times, directions and delivery links.',
     venues,
     q,
   });
 });
 
-app.get('/for-pubs', (req, res) => {
-  res.render('for-pubs', {
-    title: 'Pizza for pubs: a turnkey stone-baked pizza menu | Barrel & Stone',
-    description: 'Add a stone-baked pizza menu your whole team can make. Ovens, ingredients, training, menus and delivery set-up, all from Barrel & Stone.',
+app.get('/pizza-solution', (req, res) => {
+  res.render('pizza-solution', {
+    title: 'The complete Pizza Solution for hospitality venues | Barrel & Stone',
+    description: 'Add a stone-baked pizza menu your whole team can make. Equipment, ingredients, training, menus and marketing, all from Barrel & Stone.',
     sent: req.query.sent === '1',
     error: req.query.error || null,
   });
@@ -145,7 +157,7 @@ app.get('/for-pubs', (req, res) => {
 app.post('/enquiry', async (req, res) => {
   const { name = '', email = '', phone = '', town = '', message = '', website = '', consent = '', venue_type = '' } = req.body;
   const pub = String(req.body.pub || req.body.business || '');
-  const back = req.body.from === 'home' ? (q) => `/?${q}#contact` : (q) => `/for-pubs?${q}#talk`;
+  const back = req.body.from === 'home' ? (q) => `/?${q}#contact` : (q) => `/pizza-solution?${q}#talk`;
   if (website) return res.redirect(303, back('sent=1')); // honeypot
   if (!name.trim() || !pub.trim() || !/^\S+@\S+\.\S+$/.test(email.trim())) {
     return res.redirect(303, back('error=missing'));
@@ -194,7 +206,7 @@ app.get('/privacy', (req, res) => {
 app.get('/why-barrel-and-stone', (req, res) => {
   res.render('our-story', {
     title: 'Why Barrel & Stone | Stone-baked pizza made fresh at your local',
-    description: 'Why Barrel & Stone exists: fresh, stone-baked pizza of an exceptional standard, served at local pubs by our trained pizza ambassadors.',
+    description: 'Why Barrel & Stone exists: fresh, stone-baked pizza of an exceptional standard, served at partner venues by our trained pizza ambassadors.',
   });
 });
 
@@ -218,8 +230,9 @@ app.post('/partners', (req, res) => {
 // Old WordPress URLs → new pages
 const redirects = {
   '/menu/': '/menu',
-  '/contact': '/for-pubs#talk',
-  '/contact/': '/for-pubs#talk',
+  '/contact': '/#contact',
+  '/contact/': '/#contact',
+  '/for-pubs': '/pizza-solution',
   '/our-story': '/why-barrel-and-stone',
   '/our-story/': '/why-barrel-and-stone',
   '/privacy-policy': '/privacy',
@@ -233,7 +246,7 @@ app.get('/robots.txt', (req, res) => {
   res.type('text/plain').send(`User-agent: *\nDisallow: /partners\nDisallow: /admin\nDisallow: /api/\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 });
 app.get('/sitemap.xml', (req, res) => {
-  const urls = ['/', '/menu', '/find', '/why-barrel-and-stone', '/for-pubs'];
+  const urls = ['/', '/pizza-solution', '/menu', '/find', '/why-barrel-and-stone'];
   res.type('application/xml').send(
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
       urls.map((u) => `  <url><loc>${SITE_URL}${u}</loc></url>`).join('\n') +

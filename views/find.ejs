@@ -16,33 +16,33 @@ const venueLd = venues.map(v => ({
 
 <section class="page-head">
   <div class="wrap">
-    <h1>Find a pub</h1>
-    <p class="lede">Every pub below bakes Barrel &amp; Stone pizza on site. Eat in, take away, or order delivery.</p>
+    <h1>Find a venue</h1>
+    <p class="lede">Every venue below bakes Barrel &amp; Stone pizza on site. Eat in, take away, or order delivery.</p>
     <form class="finder finder-light" action="/find" method="get" role="search">
-      <label for="q">Search by postcode, town or pub name</label>
+      <label for="q">Search by postcode, town or venue name</label>
       <div class="finder-row">
         <input id="q" name="q" type="search" value="<%= q %>" placeholder="e.g. SL7 1AB, Marlow or RG1" autocomplete="postal-code">
         <button class="btn btn-tomato" type="submit">Search</button>
         <button class="btn btn-outline" type="button" id="locate">Use my location</button>
       </div>
     </form>
-    <p class="finder-note">Find your nearest pub serving Barrel &amp; Stone pizza.</p>
+    <p class="finder-note">Find your nearest venue serving Barrel &amp; Stone pizza.</p>
     <p class="fineprint">Concept preview: these are sample venues.</p>
   </div>
 </section>
 
 <section class="section section-tight">
   <div class="wrap find-layout">
-    <div id="map" class="map" aria-label="Map of Barrel & Stone pubs"></div>
+    <div id="map" class="map" aria-label="Map of Barrel & Stone venues"></div>
     <div>
       <%
         const shown = search.results;
         const shownIds = new Set(shown.map(r => r.id));
         const ordered = [...shown, ...venues.filter(v => !shownIds.has(v.id))];
-        const n = shown.length, word = n === 1 ? 'pub' : 'pubs';
-        const status = search.mode === 'all' ? `${n} pubs serving Barrel & Stone`
+        const n = shown.length, word = n === 1 ? 'venue' : 'venues';
+        const status = search.mode === 'all' ? `${n} venues serving Barrel & Stone`
           : search.mode === 'match' ? `${n} ${word} matching “${q}”${search.place ? ', nearest first' : ''}`
-          : search.mode === 'nearest' ? `No Barrel & Stone pub in ${search.place} yet. Here are the nearest.`
+          : search.mode === 'nearest' ? `No Barrel & Stone venue in ${search.place} yet. Here are the nearest.`
           : '';
       %>
       <p id="result-count" class="result-count" aria-live="polite"><%= status %></p>
@@ -64,7 +64,7 @@ const venueLd = venues.map(v => ({
       </ul>
       <div class="empty" id="empty" <%= search.mode === 'none' ? '' : 'hidden' %>>
         <h2>We couldn't find that place</h2>
-        <p>Check the spelling, try a full postcode such as SL7 1AB, or use your location to see the closest pubs. Want Barrel &amp; Stone at your local? <a href="/for-pubs">Tell the landlord about us</a>.</p>
+        <p>Check the spelling, try a full postcode such as SL7 1AB, or use your location to see the closest pubs. Run a venue? <a href="/#contact">Become a partner</a>.</p>
       </div>
     </div>
   </div>

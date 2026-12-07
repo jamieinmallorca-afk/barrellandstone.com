@@ -84,7 +84,7 @@
     </section>
     <% if (lead.summary) { %>
       <section class="card">
-        <h2 class="admin-h2">Bas's summary</h2>
+        <h2 class="admin-h2">B&amp;S summary</h2>
         <p><%= lead.summary %></p>
         <% const q = lead.qualification || {}; const qk = Object.keys(q); if (qk.length) { %>
           <dl class="qual">
@@ -111,7 +111,7 @@
       <ol class="transcript">
         <% messages.forEach(m => { %>
           <li class="t-<%= m.role %>">
-            <span class="t-who"><%= m.role === 'assistant' ? 'Bas' : lead.name.split(' ')[0] %> <span class="muted"><%= fmtDate(m.created_at) %><%= m.page ? ' on ' + m.page : '' %></span></span>
+            <span class="t-who"><%= m.role === 'assistant' ? 'B&S' : lead.name.split(' ')[0] %> <span class="muted"><%= fmtDate(m.created_at) %><%= m.page ? ' on ' + m.page : '' %></span></span>
             <p><%= m.content %></p>
           </li>
         <% }) %>
