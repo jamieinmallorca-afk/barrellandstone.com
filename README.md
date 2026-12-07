@@ -121,7 +121,7 @@ Still to be supplied (see `data/site.json` → `_todo`):
 
 1. In api-console.zoho.eu create a **Self Client**. Put its client ID and secret in Railway as `ZOHO_CLIENT_ID` and `ZOHO_CLIENT_SECRET`.
 2. Open `/admin/zoho`, generate a grant code (10-minute expiry) with the scope shown there, and paste it in. The refresh token is stored encrypted in the database.
-3. Leads: every business lead (form, brochure, tasting booking, qualified chat) is upserted into Zoho **Leads**, matched on email, owned by `ZOHO_LEAD_OWNER_EMAIL` (default `info@barrelandstone.co.uk`), with workflows, approvals and blueprints triggered. So Zoho workflow rules (autoresponder, follow-ups, assignment) run on website leads. Answers, lead source, first visit and the chat transcript go in the Description. Any of the custom fields listed on `/admin/zoho` that exist in Leads are filled too.
+3. Leads: every business lead (form, brochure, tasting booking, qualified chat) is upserted into Zoho **Leads**, matched on email, owned by `ZOHO_LEAD_OWNER_EMAIL` (default `toms@barrelandstone.co.uk`, the Zoho admin), with workflows, approvals and blueprints triggered. So Zoho workflow rules (autoresponder, follow-ups, assignment) run on website leads. Answers, lead source, first visit and the chat transcript go in the Description. Any of the custom fields listed on `/admin/zoho` that exist in Leads are filled too.
 4. Bookings: on `/admin/zoho`, load your Zoho Bookings services and pick the discovery call service and person. B&S then shows that diary's real free times, books into Zoho Bookings (invite, reminders, Teams link) and asks for an email at the last step.
 
 ## Photos
