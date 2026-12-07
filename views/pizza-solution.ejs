@@ -101,6 +101,7 @@ const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "mainEntit
           <div class="notice notice-error" role="alert"><p><%= error === 'consent' ? 'Tick the box to agree to us storing your details, so we can reply.' : "Add your name, your venue's name and a valid email address so we can reply." %></p></div>
         <% } %>
         <form class="enquiry" action="/enquiry" method="post">
+          <input type="hidden" name="attribution" value="">
           <label>Your name <input name="name" required autocomplete="name"></label>
           <label>Venue name <input name="pub" required autocomplete="organization"></label>
           <label>Town <input name="town" autocomplete="address-level2"></label>

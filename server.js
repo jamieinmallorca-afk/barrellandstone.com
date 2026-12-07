@@ -6,6 +6,8 @@ const cookieParser = require('cookie-parser');
 const db = require('./lib/db');
 const chat = require('./lib/chat');
 const { findPubs } = require('./lib/search');
+const attribution = require('./lib/attribution');
+const notify = require('./lib/notify');
 const { router: chatRouter, CONSENT_TEXT } = require('./routes/chat');
 const adminRouter = require('./routes/admin');
 
@@ -106,11 +108,16 @@ app.post('/brochure', async (req, res) => {
   if (!name || !business || !/^\S+@\S+\.\S+$/.test(email) || req.body.consent !== 'yes') return res.redirect(303, '/?brochure=error#brochure');
   if (db.enabled) {
     try {
+      const att = attribution.parse(req.body.attribution);
+      const src = attribution.resolve(att, null);
       const c = await db.createContact({
         name, source: 'brochure', kind: 'pub_owner', email, pubName: business,
         notes: 'Requested the brochure.',
         consentText: 'Brochure form: I agree to Barrel & Stone storing these details to send me the brochure and follow up.',
+        leadSource: src.leadSource, leadSourceDetail: src.leadSourceDetail,
+        attribution: { ...att, firstTouch: src.firstTouch, lastTouch: src.lastTouch },
       });
+      notify.newLead(c);
       await db.addReminder(c.id, new Date(), brochureUrl() ? `Follow up brochure download: ${business}` : `Email the brochure to ${email} (${business})`);
     } catch (e) {
       console.error('[brochure] CRM save failed', e.message);
@@ -154,48 +161,62 @@ app.get('/pizza-solution', (req, res) => {
   });
 });
 
+// Enquiry options shown on the form (kept here so the CRM and Zoho use the same values).
+const ENQUIRY_OPTIONS = {
+  venue_type: ['Pub or bar', 'Hotel', 'Restaurant', 'Education', 'Leisure, golf or sports club', 'Contract catering or foodservice', 'National or multi-site group', 'Other'],
+  sites: ['1', '2 to 5', '6 to 20', '21 to 50', 'More than 50'],
+  volume: ['Under 50 pizzas a week', '50 to 150 a week', '150 to 300 a week', '300 to 500 a week', 'More than 500 a week', 'Not sure yet'],
+  timeframe: ['As soon as possible', 'Within 1 to 3 months', 'Within 3 to 6 months', 'In 6 months or more', 'Just researching'],
+  interests: ['Full Barrel & Stone concept', 'Supply only (pizza and ingredients)', 'Equipment', 'Training', 'Menus and marketing support'],
+  heard: Object.keys(attribution.HEARD),
+};
+app.locals.ENQUIRY_OPTIONS = ENQUIRY_OPTIONS;
+
 app.post('/enquiry', async (req, res) => {
-  const { name = '', email = '', phone = '', town = '', message = '', website = '', consent = '', venue_type = '' } = req.body;
-  const pub = String(req.body.pub || req.body.business || '');
-  const back = req.body.from === 'home' ? (q) => `/?${q}#contact` : (q) => `/pizza-solution?${q}#talk`;
-  if (website) return res.redirect(303, back('sent=1')); // honeypot
-  if (!name.trim() || !pub.trim() || !/^\S+@\S+\.\S+$/.test(email.trim())) {
-    return res.redirect(303, back('error=missing'));
-  }
-  if (consent !== 'yes') return res.redirect(303, back('error=consent'));
-  const enquiry = { name, pub, email, phone, town, message, at: new Date().toISOString() };
-  console.log('[enquiry]', JSON.stringify({ pub, town, at: enquiry.at }));
+  const b = req.body;
+  const clean = (v, n = 120) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const pick = (v, list) => (list.includes(v) ? v : '');
+  const name = clean(b.name, 60);
+  const company = clean(b.business || b.pub, 100);
+  const email = clean(b.email);
+  const back = b.from === 'home' ? (q) => `/?${q}#contact` : (q) => `/pizza-solution?${q}#talk`;
+  if (b.website) return res.redirect(303, back('sent=1')); // honeypot
+  if (!name || !company || !/^\S+@\S+\.\S+$/.test(email)) return res.redirect(303, back('error=missing'));
+  if (b.consent !== 'yes') return res.redirect(303, back('error=consent'));
+
+  const interests = [].concat(b.interests || []).map((v) => pick(v, ENQUIRY_OPTIONS.interests)).filter(Boolean);
+  const qualification = Object.fromEntries(Object.entries({
+    venue_type: pick(b.venue_type, ENQUIRY_OPTIONS.venue_type) || clean(b.venue_type, 60),
+    sites: pick(b.sites, ENQUIRY_OPTIONS.sites),
+    current_supplier: clean(b.supplier, 100),
+    volume: pick(b.volume, ENQUIRY_OPTIONS.volume),
+    timeframe: pick(b.timeframe, ENQUIRY_OPTIONS.timeframe),
+    interests: interests.join(', '),
+    heard_about_us: pick(b.heard, ENQUIRY_OPTIONS.heard),
+  }).filter(([, v]) => v));
+  const att = attribution.parse(b.attribution);
+  const src = attribution.resolve(att, qualification.heard_about_us);
+  console.log('[enquiry]', JSON.stringify({ company, source: src.leadSource, at: new Date().toISOString() }));
+
+  let lead = null;
   if (db.enabled) {
     try {
-      const c = await db.createContact({
-        name: name.trim().slice(0, 60), source: 'enquiry_form', kind: 'pub_owner',
-        email: email.trim(), phone: phone.trim(), pubName: pub.trim(), town: town.trim(), notes: message.trim().slice(0, 2000),
+      lead = await db.createContact({
+        name, source: 'enquiry_form', kind: 'pub_owner', email, phone: clean(b.phone, 40), pubName: company,
+        town: clean(b.town, 80), notes: String(b.message || '').trim().slice(0, 2000) || null,
         consentText: 'Enquiry form: I agree to Barrel & Stone storing these details to respond to my enquiry.',
+        leadSource: src.leadSource, leadSourceDetail: src.leadSourceDetail,
+        attribution: { ...att, firstTouch: src.firstTouch, lastTouch: src.lastTouch, heard: src.heard },
+        qualification,
       });
-      if (venue_type) await db.updateContact(c.id, { qualification: { venue_type: String(venue_type).slice(0, 60) } });
     } catch (e) {
       console.error('[enquiry] CRM save failed', e.message);
     }
   }
-
-  if (process.env.RESEND_API_KEY && process.env.ENQUIRY_TO) {
-    try {
-      const r = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          from: process.env.ENQUIRY_FROM || 'Barrel & Stone <onboarding@resend.dev>',
-          to: process.env.ENQUIRY_TO.split(','),
-          reply_to: email,
-          subject: `New partner enquiry: ${pub}${venue_type ? ' (' + venue_type + ')' : ''}`,
-          text: Object.entries(enquiry).map(([k, v]) => `${k}: ${v}`).join('\n'),
-        }),
-      });
-      if (!r.ok) console.error('[enquiry] email failed', r.status, await r.text());
-    } catch (e) {
-      console.error('[enquiry] email error', e.message);
-    }
-  }
+  notify.newLead(lead || {
+    id: '', source: 'enquiry_form', name, pub_name: company, email, phone: clean(b.phone, 40), town: clean(b.town, 80),
+    notes: clean(b.message, 2000), qualification, lead_source: src.leadSource, lead_source_detail: src.leadSourceDetail,
+  });
   res.redirect(303, back('sent=1'));
 });
 

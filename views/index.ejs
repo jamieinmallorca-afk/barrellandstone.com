@@ -218,6 +218,7 @@ const team = site.team || [];
     <% } else { %>
       <% if (brochure === 'error') { %><div class="b2b-notice b2b-notice-error" role="alert"><p>Add your name, business name and a valid email, and tick the box, so we can send it.</p></div><% } %>
       <form class="b2b-form b2b-form-3" action="/brochure" method="post">
+        <input type="hidden" name="attribution" value="">
         <label>Your name <input name="name" required autocomplete="name"></label>
         <label>Business name <input name="business" required autocomplete="organization"></label>
         <label>Email address <input name="email" type="email" required autocomplete="email"></label>
@@ -250,25 +251,46 @@ const team = site.team || [];
     <% if (sent) { %>
       <div class="b2b-notice" role="status"><p><strong>Thank you.</strong> We’ve got your details and will be in touch within one working day.</p></div>
     <% } else { %>
-      <% if (error) { %><div class="b2b-notice b2b-notice-error" role="alert"><p><%= error === 'consent' ? 'Tick the box so we can store your details and reply.' : 'Add your name, business name and a valid email so we can reply.' %></p></div><% } %>
+      <% if (error) { %><div class="b2b-notice b2b-notice-error" role="alert"><p><%= error === 'consent' ? 'Tick the box so we can store your details and reply.' : 'Add your name, company and a valid email address so we can reply.' %></p></div><% } %>
       <form class="b2b-form" action="/enquiry" method="post">
         <input type="hidden" name="from" value="home">
-        <label>Your name <input name="name" required autocomplete="name"></label>
-        <label>Business name <input name="business" required autocomplete="organization"></label>
-        <label>Email <input name="email" type="email" required autocomplete="email"></label>
-        <label>Telephone <input name="phone" type="tel" autocomplete="tel"></label>
-        <label>Type of venue
-          <select name="venue_type">
-            <option value="">Choose one</option>
-            <option>Pub or bar</option><option>Hotel</option><option>Golf or leisure club</option>
-            <option>Restaurant</option><option>Foodservice or contract catering</option><option>National group</option><option>Other</option>
-          </select>
+        <input type="hidden" name="attribution" value="">
+        <% const O = ENQUIRY_OPTIONS; %>
+        <fieldset class="b2b-fieldset b2b-wide">
+          <legend>About you</legend>
+          <label>Name <input name="name" required autocomplete="name"></label>
+          <label>Company <input name="business" required autocomplete="organization"></label>
+          <label>Email address <input name="email" type="email" required autocomplete="email"></label>
+          <label>Telephone number <input name="phone" type="tel" autocomplete="tel"></label>
+        </fieldset>
+        <fieldset class="b2b-fieldset b2b-wide">
+          <legend>About your business</legend>
+          <label>Venue type
+            <select name="venue_type"><option value="">Choose one</option><% O.venue_type.forEach(o => { %><option><%= o %></option><% }) %></select>
+          </label>
+          <label>Number of sites
+            <select name="sites"><option value="">Choose one</option><% O.sites.forEach(o => { %><option><%= o %></option><% }) %></select>
+          </label>
+          <label>Location <span class="b2b-muted">(town or postcode)</span> <input name="town" autocomplete="address-level2"></label>
+          <label>Current pizza supplier <input name="supplier" placeholder="Leave blank if you don't serve pizza yet"></label>
+          <label>Estimated volume
+            <select name="volume"><option value="">Choose one</option><% O.volume.forEach(o => { %><option><%= o %></option><% }) %></select>
+          </label>
+          <label>When would you like to launch?
+            <select name="timeframe"><option value="">Choose one</option><% O.timeframe.forEach(o => { %><option><%= o %></option><% }) %></select>
+          </label>
+        </fieldset>
+        <fieldset class="b2b-fieldset b2b-wide b2b-checks">
+          <legend>What are you interested in? <span class="b2b-muted">Tick any that apply</span></legend>
+          <% O.interests.forEach(o => { %><label class="b2b-check"><input type="checkbox" name="interests" value="<%= o %>"> <span><%= o %></span></label><% }) %>
+        </fieldset>
+        <label>How did you hear about us?
+          <select name="heard"><option value="">Choose one</option><% O.heard.forEach(o => { %><option><%= o %></option><% }) %></select>
         </label>
-        <label>Town or postcode <input name="town" autocomplete="address-level2"></label>
-        <label class="b2b-wide">Tell us about your business <span class="b2b-muted">(optional)</span> <textarea name="message" rows="4"></textarea></label>
+        <label class="b2b-wide">Anything else we should know? <span class="b2b-muted">(optional)</span> <textarea name="message" rows="4"></textarea></label>
         <label class="b2b-check b2b-wide"><input type="checkbox" name="consent" value="yes" required> <span>I agree to Barrel &amp; Stone storing these details to respond to my enquiry. <a href="/privacy">Privacy notice</a></span></label>
         <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
-        <button class="b2b-btn" type="submit">Get in touch</button>
+        <button class="b2b-btn" type="submit">Send enquiry</button>
       </form>
     <% } %>
   </section>

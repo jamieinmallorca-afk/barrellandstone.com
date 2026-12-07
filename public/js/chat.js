@@ -152,7 +152,7 @@
     err.hidden = true;
     var btn = intro.querySelector('button');
     btn.disabled = true;
-    api('start', { name: name, consent: true, page: location.pathname }).then(function (j) {
+    api('start', { name: name, consent: true, page: location.pathname, attribution: window.bsAttribution ? window.bsAttribution() : null }).then(function (j) {
       btn.disabled = false;
       if (j.error) { err.textContent = j.error; err.hidden = false; return; }
       state.started = true;
@@ -271,7 +271,7 @@
       bookErr('');
       add('user', v);
       typing(true);
-      api('book', { name: bk.name, pub: bk.pub, town: bk.town, start: bk.slot.start, contact: v, consent: true, page: location.pathname }).then(function (j) {
+      api('book', { name: bk.name, pub: bk.pub, town: bk.town, start: bk.slot.start, contact: v, consent: true, page: location.pathname, attribution: window.bsAttribution ? window.bsAttribution() : null }).then(function (j) {
         typing(false);
         state.busy = false;
         if (j.ok) {

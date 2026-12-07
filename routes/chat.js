@@ -2,6 +2,14 @@ const express = require('express');
 const db = require('../lib/db');
 const chat = require('../lib/chat');
 const calendar = require('../lib/calendar');
+const attribution = require('../lib/attribution');
+const notify = require('../lib/notify');
+
+function sourceFields(raw) {
+  const att = attribution.parse(raw);
+  const src = attribution.resolve(att, null);
+  return { leadSource: src.leadSource, leadSourceDetail: src.leadSourceDetail, attribution: att ? { ...att, firstTouch: src.firstTouch, lastTouch: src.lastTouch } : null };
+}
 
 const router = express.Router();
 router.use(express.json({ limit: '10kb' }));
@@ -53,7 +61,7 @@ router.post('/start', async (req, res) => {
   if (!name) return res.status(400).json({ error: 'Add your name to start the chat.' });
   if (req.body.consent !== true) return res.status(400).json({ error: 'Tick the box to agree to us storing your details, so we can help.' });
   try {
-    const contact = await db.createContact({ name, source: 'chat', consentText: CONSENT_TEXT });
+    const contact = await db.createContact({ name, source: 'chat', consentText: CONSENT_TEXT, ...sourceFields(req.body.attribution) });
     const hello = chat.greeting(name);
     await db.addMessage(contact.id, 'assistant', hello, req.body.page);
     res.cookie(COOKIE, contact.visitor_id, cookieOpts(req));
@@ -118,7 +126,7 @@ router.post('/book', async (req, res) => {
     let contact = await db.getContactByVisitor(req.cookies[COOKIE]);
     if (!contact) {
       if (req.body.consent !== true) return res.status(400).json({ error: 'Tick the box so we can store your details and confirm the call.', step: 'contact' });
-      contact = await db.createContact({ name, source: 'book_a_call', consentText: CONSENT_TEXT, kind: 'pub_owner' });
+      contact = await db.createContact({ name, source: 'book_a_call', consentText: CONSENT_TEXT, kind: 'pub_owner', ...sourceFields(req.body.attribution) });
       res.cookie(COOKIE, contact.visitor_id, cookieOpts(req));
     }
     contact = await db.updateContact(contact.id, {
@@ -148,6 +156,7 @@ router.post('/book', async (req, res) => {
       ['assistant', done],
     ];
     for (const [role, text] of log) await db.addMessage(contact.id, role, text, page);
+    notify.newLead(await db.getContact(contact.id), { callLabel: call.label });
     res.json({ ok: true, label: call.label, message: done });
   } catch (e) {
     console.error('[book]', e);

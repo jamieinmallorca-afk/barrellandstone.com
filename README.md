@@ -108,6 +108,13 @@ Still to be supplied (see `data/site.json` → `_todo`):
 - Stephen and Shakira's phone, WhatsApp and email (`data/site.json` → `team`); until then their cards use the main office number and email
 - Video links (`data/site.json` → `videos`)
 
+## Enquiries, lead source and alerts
+
+- **Enquiry form** (`/#contact`): name, company, email, phone, venue type, number of sites, location, current supplier, volume, launch timeframe, interests and "How did you hear about us?". Options live in `server.js` → `ENQUIRY_OPTIONS`.
+- **Lead source**: `public/js/attribution.js` records the first visit (90 days) and latest visit (session): UTM tags, Google/Microsoft/Meta/LinkedIn click IDs and the referring site. `lib/attribution.js` turns that, plus the visitor's own answer, into one of: Google search, Paid advertising, Social media, Referrals, Email campaigns, Trade shows and events, Existing customer recommendations, Direct website visits. Saved on every lead (form, brochure, chat, booking) and shown in the CRM and CSV.
+  Tag links you share, e.g. `?utm_source=linkedin&utm_medium=social&utm_campaign=jan-launch`, `utm_medium=email` for campaigns, `utm_medium=qr&utm_source=pub-show-2026` for printed QR codes.
+- **Instant alerts** (`lib/notify.js`): every new lead posts to Teams (`TEAMS_WEBHOOK_URL`, from a channel's Workflows → "Post to a channel when a webhook request is received") and emails the sales team (`RESEND_API_KEY`, `ENQUIRY_TO`).
+
 ## Photos
 
 Drop images into `public/img/` with these names (jpg, png or webp). Each one replaces its placeholder automatically.

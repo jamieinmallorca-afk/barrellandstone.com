@@ -86,7 +86,7 @@ router.get('/', async (req, res, next) => {
 router.get('/export.csv', async (req, res, next) => {
   try {
     const leads = await db.listContacts({});
-    const cols = ['created_at', 'name', 'email', 'phone', 'pub_name', 'town', 'kind', 'stage', 'score', 'summary', 'source', 'next_call'];
+    const cols = ['created_at', 'name', 'email', 'phone', 'pub_name', 'town', 'kind', 'stage', 'score', 'summary', 'source', 'lead_source', 'lead_source_detail', 'next_call'];
     const esc = (v) => `"${String(v == null ? '' : v instanceof Date ? v.toISOString() : v).replace(/"/g, '""')}"`;
     res.type('text/csv').attachment(`barrel-and-stone-leads-${new Date().toISOString().slice(0, 10)}.csv`)
       .send([cols.join(','), ...leads.map((l) => cols.map((c) => esc(l[c])).join(','))].join('\n'));

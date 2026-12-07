@@ -142,6 +142,13 @@
     </form>
 
     <section class="card small">
+      <h2 class="admin-h2">Lead source</h2>
+      <p><strong><%= lead.lead_source || 'Not tracked' %></strong><% if (lead.lead_source_detail) { %><br><span class="muted"><%= lead.lead_source_detail %></span><% } %></p>
+      <% const at = lead.attribution || {}; const ft = at.first || {}; %>
+      <% if (ft.landing) { %><p class="muted">First visit <%= fmtDate(ft.at) %>, landed on <%= ft.landing %><%= ft.referrer ? ' from ' + ft.referrer : '' %>.<% if (at.pages) { %> <%= at.pages %> pages viewed this visit.<% } %></p><% } %>
+    </section>
+
+    <section class="card small">
       <h2 class="admin-h2">Consent</h2>
       <p>Given <%= fmtDate(lead.consent_at) %> via <%= { chat: 'chat', book_a_call: 'Book a call', enquiry_form: 'enquiry form', brochure: 'brochure form' }[lead.source] || 'enquiry form' %>.</p>
       <p class="muted">"<%= lead.consent_text %>"</p>
