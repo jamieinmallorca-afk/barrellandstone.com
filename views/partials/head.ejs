@@ -34,5 +34,5 @@
   </script>
   <% if (typeof extraHead !== 'undefined') { %><%- extraHead %><% } %>
 </head>
-<body>
+<body<% if (typeof bodyClass !== 'undefined' && bodyClass) { %> class="<%= bodyClass %>"<% } %>>
 <a class="skip" href="#main">Skip to content</a>

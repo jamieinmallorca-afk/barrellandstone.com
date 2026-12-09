@@ -610,3 +610,12 @@ h1, h2 { font-family: var(--serif); font-weight: 400; text-transform: none; lett
 .b2b-split-media .b2b-photo-menu { aspect-ratio: 297 / 210 !important; object-fit: contain; background: #fff; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
 .b2b-menu-caption { display: block; margin-top: .75rem; font-size: .9rem; font-weight: 600; color: var(--tomato); text-decoration: underline; text-underline-offset: 3px; }
 .b2b-menu-link:hover .b2b-menu-caption { color: var(--tomato-dark); }
+
+/* Header and footer matched to the approved homepage concept */
+.site-header { background: #fff; border-bottom: 1px solid #d7cbbb; }
+.brand-text { font-family: Georgia, 'Times New Roman', serif; font-size: 19px; letter-spacing: .15em; color: #292827; }
+.brand-text span { font-size: 11px; letter-spacing: .17em; color: #292827; }
+.site-nav a:not(.btn) { font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #292827; }
+.site-nav .btn-tomato { background: #ad4c2b; border-radius: 4px; font-family: Arial, Helvetica, sans-serif; }
+.site-nav .btn-tomato:hover { background: #943f22; }
+.site-footer { background: #292827; }
