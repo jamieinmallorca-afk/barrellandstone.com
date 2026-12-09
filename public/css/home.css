@@ -1,6 +1,6 @@
 /* Homepage: built from the team's approved concept (barrel-stone-website-concept.netlify.app).
    Everything is scoped under .mk so the rest of the site keeps its own styles. */
-.mk{--cream:#e8decd;--paper:#f8f5ee;--rust:#f88379;--coral-text:#c4473c;--section-rust:#ad4c2b;--ink:#292827;background:var(--paper);color:var(--ink);font:17px/1.55 Arial,Helvetica,sans-serif}
+.mk{--cream:#e8decd;--paper:#f8f5ee;--rust:#f88379;--coral-text:#c4473c;--ink:#292827;background:var(--paper);color:var(--ink);font:17px/1.55 Arial,Helvetica,sans-serif}
 .mk *{box-sizing:border-box}
 .mk h1,.mk h2,.mk h3,.mk h4,.mk p{margin:0 0 18px}
 .mk h1,.mk h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;line-height:1.04;letter-spacing:-.035em;color:inherit}
@@ -20,13 +20,13 @@
 .mk .split{display:grid;grid-template-columns:1fr 1fr;gap:55px;align-items:center}
 .mk .dark{background:#292827;color:#fff}
 .mk .cream{background:var(--cream)}
-.mk .rust{background:var(--section-rust);color:#fff}
-.mk .rust .eyebrow{color:#fff}
+.mk .rust{background:var(--rust);color:#292827}
+.mk .rust .eyebrow{color:#292827}
 .mk .rust .btn{background:#fff;color:#292827}
 .mk .note{font-size:13px;opacity:.8}
 .mk .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:30px}
 .mk .grid article{border-top:1px solid #b69b87;padding-top:20px}
-.mk .rust .grid article{border-top-color:#f88379}
+.mk .rust .grid article{border-top-color:rgba(41,40,39,.4)}
 
 /* Neutralise older site-wide rules that share these class names */
 .mk .split{background:none;border:0}
@@ -225,12 +225,12 @@
 .mk .enquiry .checks{grid-template-columns:1fr 1fr}
 .mk .enquiry .checks label{display:flex;gap:8px;align-items:flex-start;font-size:15px}
 .mk .enquiry .checks input{width:auto;margin-top:3px}
-.mk .rust .muted{color:#fff;opacity:.9;font-size:14px}
+.mk .rust .muted{color:#292827;opacity:.9;font-size:14px}
 .mk #contact .split{align-items:start}
 .mk #contact .contact-copy{position:sticky;top:110px}
 .mk .contact-team{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:10px}
 .mk .contact-team a{text-decoration:underline}
-.mk .rust .btn.outline{background:transparent;color:#fff;border:1px solid #fff}
+.mk .rust .btn.outline{background:transparent;color:#292827;border:1px solid #292827}
 
 @media(max-width:1050px){
   .mk #solution .solution-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
