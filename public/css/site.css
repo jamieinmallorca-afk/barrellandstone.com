@@ -619,3 +619,9 @@ h1, h2 { font-family: var(--serif); font-weight: 400; text-transform: none; lett
 .site-nav .btn-tomato { background: #ad4c2b; border-radius: 4px; font-family: Arial, Helvetica, sans-serif; }
 .site-nav .btn-tomato:hover { background: #943f22; }
 .site-footer { background: #292827; }
+
+/* Coral for the chat launcher and the header "Become a partner" button */
+.bas-launch { background: #f88379; border-color: #f88379; color: #292827; }
+.bas-launch:hover { background: #f66d61; border-color: #f66d61; color: #292827; }
+.site-nav .btn-tomato { background: #f88379; color: #292827; }
+.site-nav .btn-tomato:hover { background: #f66d61; color: #292827; }
