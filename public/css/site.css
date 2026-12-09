@@ -616,12 +616,17 @@ h1, h2 { font-family: var(--serif); font-weight: 400; text-transform: none; lett
 .brand-text { font-family: Georgia, 'Times New Roman', serif; font-size: 19px; letter-spacing: .15em; color: #292827; }
 .brand-text span { font-size: 11px; letter-spacing: .17em; color: #292827; }
 .site-nav a:not(.btn) { font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #292827; }
-.site-nav .btn-tomato { background: #ad4c2b; border-radius: 4px; font-family: Arial, Helvetica, sans-serif; }
-.site-nav .btn-tomato:hover { background: #943f22; }
+.site-nav .btn-tomato { background: #f88379; color: #292827; border-radius: 4px; font-family: Arial, Helvetica, sans-serif; }
+.site-nav .btn-tomato:hover { background: #f66d61; color: #292827; }
 .site-footer { background: #292827; }
 
-/* Coral for the chat launcher and the header "Become a partner" button */
-.bas-launch { background: #f88379; border-color: #f88379; color: #292827; }
-.bas-launch:hover { background: #f66d61; border-color: #f66d61; color: #292827; }
-.site-nav .btn-tomato { background: #f88379; color: #292827; }
-.site-nav .btn-tomato:hover { background: #f66d61; color: #292827; }
+/* Coral accent site-wide (#f88379). Small text uses a deeper coral so it stays readable;
+   buttons on coral use dark text. */
+:root { --tomato: #f88379; --tomato-dark: #c4473c; --coral-hover: #f66d61; }
+a:hover, .site-nav a:not(.btn):hover, .bas-close:hover { color: var(--tomato-dark); }
+.site-footer a:hover { color: var(--tomato); }
+.b2b-eyebrow, .b2b-link, .b2b-fieldset legend, .b2b-menu-caption, .b2b-btn-ghost, .calc-out strong { color: var(--tomato-dark); }
+.btn-tomato, .b2b-btn, .bas-send, .fav-pill, .b2b-play, .process h3::before, .bas-launch { background: var(--tomato); color: #292827; }
+.btn-tomato:hover, .b2b-btn:hover, .bas-send:hover, .b2b-play:hover, .bas-launch:hover, .b2b-btn-ghost:hover { background: var(--coral-hover); border-color: var(--coral-hover); color: #292827; }
+.b2b-btn { border-color: var(--tomato); }
+.bas-launch { border-color: var(--tomato); }
